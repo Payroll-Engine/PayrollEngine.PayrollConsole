@@ -181,6 +181,21 @@
             </summary>
             <param name="parser">Parameter parser</param>
         </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.CommandRunner">
+            <summary>
+            Runs the command execution of the console and maps failures to an exit code
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.CommandRunner.ExecuteAsync(System.Func{System.Threading.Tasks.Task{System.Int32}},PayrollEngine.Client.Command.ICommandConsole)">
+            <summary>
+            Execute the command and return the program exit code. A command exception (e.g. an unknown
+            command or command file) or any other exception is reported and results in
+            <see cref="F:PayrollEngine.PayrollConsole.Commands.ProgramExitCode.GenericError"/>.
+            </summary>
+            <param name="execute">The command execution, returning the command exit code</param>
+            <param name="console">The console to display errors</param>
+            <returns>The program exit code</returns>
+        </member>
         <member name="T:PayrollEngine.PayrollConsole.Commands.DiagnosticsCommands.ConsoleWriteMode">
             <summary>
             Console write mode

@@ -16,6 +16,7 @@ public sealed class LexFetchReservedNameTests : IDisposable
         }
         """;
 
+    // ReSharper disable once StringLiteralTypo
     private readonly string folder = Path.Combine(Path.GetTempPath(), "lexfetch-" + Guid.NewGuid().ToString("N"));
 
     private string LexFolder => Path.Combine(folder, ".lex");
@@ -66,7 +67,9 @@ public sealed class LexFetchReservedNameTests : IDisposable
     public async Task Fetch_TargetLinkOutOfLexFolder_IsInvalidInput_TargetKept()
     {
         var outside = Path.Combine(folder, "outside.bin");
+#pragma warning disable IDE0230
         await File.WriteAllBytesAsync(outside, [9, 9]);
+#pragma warning restore IDE0230
         try
         {
             File.CreateSymbolicLink(Path.Combine(LexFolder, "linked.pdf"), outside);
@@ -97,7 +100,9 @@ public sealed class LexFetchReservedNameTests : IDisposable
 
         Assert.Equal((int)ProgramExitCode.InvalidInput, exitCode);
         Assert.Contains("linked.pdf", output.ToString());
+#pragma warning disable IDE0230
         Assert.Equal(new byte[] { 9, 9 }, await File.ReadAllBytesAsync(outside));
+#pragma warning restore IDE0230
         Assert.Equal(before, await File.ReadAllBytesAsync(ManifestPath));
     }
 

@@ -80,24 +80,9 @@ sealed class Program : ConsoleProgram<Program>
     /// <inheritdoc />
     protected override async Task RunAsync()
     {
-        try
-        {
-            // execution command
-            var exitCode = await CommandManager.ExecuteAsync(HttpClient);
-            ProgramEnd(exitCode);
-        }
-        catch (CommandException exception)
-        {
-            Log.Error(exception, $"Command error: {exception.GetBaseException().Message}");
-            Console.DisplayErrorLine($"Command error: {exception.GetBaseException().Message}");
-            PressAnyKey();
-        }
-        catch (Exception exception)
-        {
-            Log.Critical(exception, exception.GetBaseException().Message);
-            Console.DisplayErrorLine(exception.GetBaseException().Message);
-            PressAnyKey();
-        }
+        // execution command, failures result in a non-zero exit code
+        var exitCode = await CommandRunner.ExecuteAsync(() => CommandManager.ExecuteAsync(HttpClient), Console);
+        ProgramEnd(exitCode);
     }
 
     /// <summary>Show the help screen</summary>
