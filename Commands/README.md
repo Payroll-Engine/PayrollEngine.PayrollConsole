@@ -1004,7 +1004,7 @@ The `lex.json` file documents the provenance of compliance values in a data regu
 | Property | Type | Required | Description |
 |:---------|:-----|:--------:|:------------|
 | `$schema` | string | No | JSON Schema URI for IDE validation |
-| `authority` | string | **Yes** | Country/jurisdiction code (`DE`, `CH`, `SG`, `UK`, ...) |
+| `authority` | string | **Yes** | Country/jurisdiction code (`XX`, `YY`, ...) |
 | `regulation` | string | **Yes** | Regulation identifier (`Data.Tax`, `Data.Social`, ...) |
 | `validFrom` | string | **Yes** | Effective date in `YYYY-MM-DD` format |
 | `provider` | string | No | Issuing authority or data provider (`Tax authority`, `Social security agency`, ...) |
