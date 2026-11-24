@@ -2,6 +2,7 @@
 # Registers the file extensions of the Payroll Engine Console for the current user (no admin required):
 #   .pecmd   command file, opened with the console
 #   .lexpkg  lex package, opened with: LexInstall "<file>" /wait
+#   .mcppkg  server package, opened with: McpInstall "<file>" /wait
 # Usage: .\Register-PecmdExtension.ps1 [-ConsolePath <path>] [-Unregister]
 
 param(
@@ -22,7 +23,11 @@ $fileTypes = @(
     @{ Extension = ".lexpkg"; ProgId = "lexpkgfile";
        Description = "Payroll Engine Lex Package";
        ContentType = "application/x-payrollengine-lexpkg";
-       OpenCommand = '"{0}" LexInstall "%1" /wait' }
+       OpenCommand = '"{0}" LexInstall "%1" /wait' },
+    @{ Extension = ".mcppkg"; ProgId = "mcppkgfile";
+       Description = "Payroll Engine Server Package";
+       ContentType = "application/x-payrollengine-mcppkg";
+       OpenCommand = '"{0}" McpInstall "%1" /wait' }
 )
 
 if ($Unregister) {
@@ -118,4 +123,5 @@ foreach ($type in $fileTypes) {
 Write-Host "Registration complete."
 Write-Host "  .pecmd files open with PayrollConsole."
 Write-Host "  .lexpkg files are installed with PayrollConsole (LexInstall)."
+Write-Host "  .mcppkg files are installed with PayrollConsole (McpInstall)."
 Write-Host "To undo: .\Register-PecmdExtension.ps1 -Unregister"

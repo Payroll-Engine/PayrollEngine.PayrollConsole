@@ -112,6 +112,14 @@ The Payroll Console provides the following commands, grouped by area. For detail
 | `LexPackages` | List the installed lex packages, optionally verify every installed file |
 | `LexUninstall` | Remove installed lex package versions from the package store |
 | `LexDiff` | Compare two lex package versions (installed versions or package files) |
+### Server Package
+
+| Command | Description |
+|:--|:--|
+| `McpInstall` | Install a server package (file, file mask or `https` URL) into the local package store |
+| `McpServers` | List the installed server packages, optionally verify every installed file |
+| `McpConfig` | Write the entry of an installed server package for the configuration of an MCP client |
+| `McpUninstall` | Remove installed server package versions from the package store |
 
 ### Load Test
 
@@ -245,7 +253,7 @@ OwnerTest.pecmd owner:Test01
 
 ### File Type Registration
 
-The release package includes setup scripts that register the `.pecmd` and `.lexpkg` extensions with the
+The release package includes setup scripts that register the `.pecmd`, `.lexpkg` and `.mcppkg` extensions with the
 operating system. Registration is scoped to the current user and does not require
 administrator privileges.
 
@@ -253,8 +261,9 @@ administrator privileges.
 |:--|:--|:--|
 | `.pecmd` | Run the command file | `application/x-pecmd` |
 | `.lexpkg` | `LexInstall "<file>" /wait` — install the lex package and keep the window open | `application/x-payrollengine-lexpkg` |
+| `.mcppkg` | `McpInstall "<file>" /wait` — install the server package and keep the window open | `application/x-payrollengine-mcppkg` |
 
-A `.lexpkg` package contains data only; the registration adds no script to a package. Unregistering removes both extensions.
+A `.lexpkg` package contains data only; a `.mcppkg` package contains a program, but the registration adds no script to either package type and starts nothing: opening a package only installs it. Unregistering removes all three extensions.
 
 > **Important:** Run the registration script from the **published console folder**
 > (e.g. `Bin\Console\`) where `PayrollEngine.PayrollConsole.exe` is located,

@@ -52,7 +52,7 @@ internal sealed class PackageDownloader(HttpMessageHandler handler = null)
     /// <summary>
     /// File name of a download from the last segment of the URL
     /// </summary>
-    internal static string FileNameOf(string url)
+    internal static string FileNameOf(string url, string fallback = "package.lexpkg")
     {
         if (Uri.TryCreate(url, UriKind.Absolute, out var uri))
         {
@@ -66,7 +66,7 @@ internal sealed class PackageDownloader(HttpMessageHandler handler = null)
                 return segment;
             }
         }
-        return "package.lexpkg";
+        return fallback;
     }
 
     /// <summary>
@@ -77,10 +77,11 @@ internal sealed class PackageDownloader(HttpMessageHandler handler = null)
     /// <param name="folder">Existing target folder; the file is named after the URL</param>
     /// <param name="maxBytes">Maximum size of the file</param>
     /// <param name="cancellationToken">Cancellation token</param>
+    /// <param name="fallbackFileName">File name when the URL has no usable last segment</param>
     /// <returns>Path of the downloaded file</returns>
     /// <exception cref="PackageDownloadException">Status, size or redirect not accepted</exception>
     internal async Task<string> DownloadAsync(string url, string token, string folder, long maxBytes,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, string fallbackFileName = "package.lexpkg")
     {
         var problem = Problem(url);
         if (problem != null)
@@ -138,7 +139,7 @@ internal sealed class PackageDownloader(HttpMessageHandler handler = null)
                     throw new PackageDownloadException($"Download failed: the package is larger than {maxBytes} bytes.");
                 }
 
-                var target = Path.Combine(folder, FileNameOf(url));
+                var target = Path.Combine(folder, FileNameOf(url, fallbackFileName));
                 await using var source = await response.Content.ReadAsStreamAsync(timeout.Token);
                 await using var file = new FileStream(target, FileMode.CreateNew, FileAccess.Write, FileShare.None);
                 var buffer = new byte[81920];

@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using PayrollEngine.Lex.Packaging;
 
 namespace PayrollEngine.PayrollConsole.Commands.RegulationCommands;
@@ -7,7 +8,7 @@ namespace PayrollEngine.PayrollConsole.Commands.RegulationCommands;
 /// <summary>
 /// Location of the local package store and identification of the console in installation records
 /// </summary>
-internal static class PackageStoreLocation
+internal static partial class PackageStoreLocation
 {
     /// <summary>Environment variable with the package store folder</summary>
     internal const string StoreVariable = "PAYROLL_ENGINE_PACKAGE_STORE";
@@ -36,6 +37,26 @@ internal static class PackageStoreLocation
     /// <exception cref="PackageStoreException">The folder is not permitted</exception>
     internal static PackageStore Open(string storeArgument, Func<string, string> environment = null) =>
         PackageStore.Open(Resolve(storeArgument, environment));
+
+    /// <summary>
+    /// Open the store for server packages; the folder must pass the path rule of the library and must not be on
+    /// a network drive (Windows)
+    /// </summary>
+    /// <exception cref="PackageStoreException">The folder is not permitted</exception>
+    internal static PackageStore OpenForServer(string storeArgument, Func<string, string> environment = null) =>
+        PackageStore.Open(Resolve(storeArgument, environment), rejectNetworkDrive: true);
+
+    /// <summary>
+    /// Major and minor version of the console, e.g. <c>1.3</c>; null when the version has no such form
+    /// </summary>
+    internal static string ConsolePlatformLine()
+    {
+        var match = PlatformLinePattern().Match(ConsoleVersion());
+        return match.Success ? $"{match.Groups[1].Value}.{match.Groups[2].Value}" : null;
+    }
+
+    [GeneratedRegex(@"^(\d+)\.(\d+)", RegexOptions.CultureInvariant)]
+    private static partial Regex PlatformLinePattern();
 
     /// <summary>
     /// Console version without build metadata, e.g. <c>1.3.1</c>

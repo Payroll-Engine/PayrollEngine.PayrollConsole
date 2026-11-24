@@ -4004,6 +4004,312 @@
             </summary>
             <param name="parser">Parameter parser</param>
         </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpClientFormat">
+            <summary>
+            Layout of the client entry written by McpConfig
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpClientFormat.McpServers">
+            <summary>
+            Entry below <c>mcpServers</c> (default)
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpClientFormat.Vscode">
+            <summary>
+            Entry below <c>servers</c> with <c>type: stdio</c>
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigCommand">
+            <summary>
+            Writes the entry of an installed server package for the configuration of an MCP client.
+            The files of the version are checked first. The entry never holds a secret: a secret of the profile is a
+            placeholder. The command changes no client configuration.
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigCommand.SecretPlaceholder">
+            <summary>Value written for each secret of the profile</summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigCommand.EnvironmentVariable">
+            <summary>Environment variable reader (tests)</summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigCommand.Execute(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigCommand.ClientEntry(PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpClientFormat,System.String,System.String,System.Collections.Generic.IReadOnlyDictionary{System.String,System.String})">
+            <summary>
+            The entry for the client configuration as indented JSON
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigCommand.Fail(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.ProgramExitCode,System.String)">
+            <summary>
+            Display the failure in one line
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigCommand.BackendCommand">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigCommand.GetParameters(PayrollEngine.Client.Command.CommandLineParser)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigCommand.ShowHelp(PayrollEngine.Client.Command.ICommandConsole)">
+            <inheritdoc />
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters">
+            <summary>
+            McpConfig command parameters
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.Profile">
+            <summary>
+            Profile name
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.PackageId">
+            <summary>
+            Package identifier (default: the installed server package, if there is exactly one)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.Version">
+            <summary>
+            Version (default: the highest installed version without pre-release suffix)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.Client">
+            <summary>
+            Client entry layout as given: <c>mcpServers</c> (default) or <c>vscode</c>
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.Output">
+            <summary>
+            New file for the entry (default: the entry is part of the output)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.Store">
+            <summary>
+            Package store folder (default: environment variable or the folder of the current user)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.Format">
+            <summary>
+            The client entry layout; valid only when <see cref="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.Problem"/> is null
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.Toggles">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.Problem">
+            <summary>
+            The first problem of the arguments, null when valid (reported with exit code 5)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.Test">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
+            <summary>
+            Parse command parameters
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand">
+            <summary>
+            Installs a server package (.mcppkg) into the local package store.
+            A thin wrapper over <see cref="T:PayrollEngine.Lex.Packaging.ServerPackageStore"/>; the console needs no backend. The source is a file, a
+            file mask with exactly one match or a https URL.
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.EnvironmentVariable">
+            <summary>Environment variable reader (tests)</summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.DownloadHandler">
+            <summary>Message handler of the download (tests)</summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.Execute(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters)">
+            <inheritdoc />
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.InstalledSnapshot">
+            <summary>
+            The installed versions before the installation: tells the expected result of a dry run
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.ReadManifest(System.String)">
+            <summary>
+            The manifest of a package file that the library has already checked
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.Fail(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.ProgramExitCode,System.String)">
+            <summary>
+            Display the failure: cause in one line, then the log file
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.IsUrl(System.String)">
+            <summary>
+            A source with a scheme is a URL, otherwise a file or file mask
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.DisplaySource(System.String)">
+            <summary>
+            The source for output: a URL without user information, query and fragment
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.BackendCommand">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.GetParameters(PayrollEngine.Client.Command.CommandLineParser)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.ShowHelp(PayrollEngine.Client.Command.ICommandConsole)">
+            <inheritdoc />
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters">
+            <summary>
+            McpInstall command parameters
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters.Source">
+            <summary>
+            Server package file, file mask with exactly one match, or https URL
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters.Store">
+            <summary>
+            Package store folder (default: environment variable or the folder of the current user)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters.RunMode">
+            <summary>
+            Dry-run mode: check the package, install nothing (default: Execute)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters.Toggles">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters.Problem">
+            <summary>
+            The first problem of the arguments, null when valid (reported with exit code 5)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters.Test">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
+            <summary>
+            Parse command parameters
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersCommand">
+            <summary>
+            Lists the installed server packages with their state.
+            A thin wrapper over <see cref="T:PayrollEngine.Lex.Packaging.ServerPackageStore"/>; the console needs no backend and creates nothing.
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersCommand.EnvironmentVariable">
+            <summary>Environment variable reader (tests)</summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersCommand.Execute(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersParameters)">
+            <inheritdoc />
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersCommand.BackendCommand">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersCommand.GetParameters(PayrollEngine.Client.Command.CommandLineParser)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersCommand.ShowHelp(PayrollEngine.Client.Command.ICommandConsole)">
+            <inheritdoc />
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersParameters">
+            <summary>
+            McpServers command parameters
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersParameters.PackageId">
+            <summary>
+            Package identifier filter (default: all server packages)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersParameters.Store">
+            <summary>
+            Package store folder (default: environment variable or the folder of the current user)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersParameters.VerifyMode">
+            <summary>
+            Check depth: content hash only, or every installed file (default: Quick)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersParameters.Toggles">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersParameters.Problem">
+            <summary>
+            The first problem of the arguments, null when valid (reported with exit code 5)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersParameters.Test">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
+            <summary>
+            Parse command parameters
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallCommand">
+            <summary>
+            Removes installed server package versions from the local package store.
+            A thin wrapper over <see cref="T:PayrollEngine.Lex.Packaging.ServerPackageStore"/>; the console needs no backend.
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallCommand.EnvironmentVariable">
+            <summary>Environment variable reader (tests)</summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallCommand.Execute(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters)">
+            <inheritdoc />
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallCommand.BackendCommand">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallCommand.GetParameters(PayrollEngine.Client.Command.CommandLineParser)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallCommand.ShowHelp(PayrollEngine.Client.Command.ICommandConsole)">
+            <inheritdoc />
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters">
+            <summary>
+            McpUninstall command parameters
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters.PackageId">
+            <summary>
+            Package identifier
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters.Version">
+            <summary>
+            Version to remove (default: all versions of the package)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters.Store">
+            <summary>
+            Package store folder (default: environment variable or the folder of the current user)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters.Toggles">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters.Problem">
+            <summary>
+            The first problem of the arguments, null when valid (reported with exit code 5)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters.Test">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
+            <summary>
+            Parse command parameters
+            </summary>
+        </member>
         <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloadException">
             <summary>
             The download of a package failed (status, size, redirect)
@@ -4042,12 +4348,12 @@
             The URL without user information, query and fragment, for output and log
             </summary>
         </member>
-        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloader.FileNameOf(System.String)">
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloader.FileNameOf(System.String,System.String)">
             <summary>
             File name of a download from the last segment of the URL
             </summary>
         </member>
-        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloader.DownloadAsync(System.String,System.String,System.String,System.Int64,System.Threading.CancellationToken)">
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloader.DownloadAsync(System.String,System.String,System.String,System.Int64,System.Threading.CancellationToken,System.String)">
             <summary>
             Download into a folder
             </summary>
@@ -4056,6 +4362,7 @@
             <param name="folder">Existing target folder; the file is named after the URL</param>
             <param name="maxBytes">Maximum size of the file</param>
             <param name="cancellationToken">Cancellation token</param>
+            <param name="fallbackFileName">File name when the URL has no usable last segment</param>
             <returns>Path of the downloaded file</returns>
             <exception cref="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloadException">Status, size or redirect not accepted</exception>
         </member>
@@ -4082,6 +4389,35 @@
             Open the store; the folder must pass the path rule of the library
             </summary>
             <exception cref="T:PayrollEngine.Lex.Packaging.PackageStoreException">The folder is not permitted</exception>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageStoreLocation.OpenForServer(System.String,System.Func{System.String,System.String})">
+            <summary>
+            Open the store for server packages; the folder must pass the path rule of the library and must not be on
+            a network drive (Windows)
+            </summary>
+            <exception cref="T:PayrollEngine.Lex.Packaging.PackageStoreException">The folder is not permitted</exception>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageStoreLocation.ConsolePlatformLine">
+            <summary>
+            Major and minor version of the console, e.g. <c>1.3</c>; null when the version has no such form
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageStoreLocation.PlatformLinePattern">
+            <remarks>
+            Pattern:<br/>
+            <code>^(\\d+)\\.(\\d+)</code><br/>
+            Options:<br/>
+            <code>RegexOptions.CultureInvariant</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match if at the beginning of the string.<br/>
+            ○ 1st capture group.<br/>
+                ○ Match a Unicode digit atomically at least once.<br/>
+            ○ Match '.'.<br/>
+            ○ 2nd capture group.<br/>
+                ○ Match a Unicode digit atomically at least once.<br/>
+            </code>
+            </remarks>
         </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageStoreLocation.ConsoleVersion">
             <summary>
@@ -5035,6 +5371,47 @@
             Parse command parameters
             </summary>
             <param name="parser">Parameter parser</param>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.PlatformLinePattern_0">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the PlatformLinePattern method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.PlatformLinePattern_0.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.PlatformLinePattern_0.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.PlatformLinePattern_0.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.PlatformLinePattern_0.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.PlatformLinePattern_0.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.PlatformLinePattern_0.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.PlatformLinePattern_0.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.PlatformLinePattern_0.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Utilities">
+            <summary>Helper methods used by generated <see cref="T:System.Text.RegularExpressions.Regex"/>-derived implementations.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout">
+            <summary>Default timeout value set in <see cref="T:System.AppContext"/>, or <see cref="F:System.Text.RegularExpressions.Regex.InfiniteMatchTimeout"/> if none was set.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_hasTimeout">
+            <summary>Whether <see cref="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout"/> is non-infinite.</summary>
         </member>
     </members>
 </doc>

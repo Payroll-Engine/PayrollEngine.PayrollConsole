@@ -450,6 +450,8 @@ Lifecycle of a satellite:
 | Install | `LexInstall`, `LexPackages`, `LexUninstall` | Packages in the local package store: install, list and verify, remove |
 | Compare | `LexDiff` | Differences between two package versions (installed or package files) |
 
+The package store also holds server packages; their commands are described in [Server Package Commands](#server-package-commands).
+
 Except `LexRollover` (payroll calendar), the Lex commands work on files only and require no backend connection.
 
 ### LexFetch
@@ -1313,6 +1315,178 @@ RegulationShare ProviderTenantName ProviderRegulationName
 RegulationShare ProviderTenantName ProviderRegulationName ShareTenantName /set
 RegulationShare ProviderTenantName ProviderRegulationName ShareTenantName ShareDivisionName /set
 RegulationShare ProviderTenantName ProviderRegulationName ShareTenantName /remove
+```
+
+---
+
+## Server Package Commands
+
+A server package (`.mcppkg`) delivers a self-contained server program for one platform (`win-x64`, `linux-x64` or `osx-arm64`; no installed .NET runtime needed) together with its context files and configuration profiles. The package is a ZIP file with the manifest `mcp-package.json` (package identifier, version, platform, platform line, entry point, profiles, and the SHA-256 hash and size of every file). The commands treat every package of this format alike: they install, list, configure and remove the package. They do not start or stop the program — the MCP client starts a server itself. None of these commands needs a backend connection; they are thin wrappers over the `PayrollEngine.Lex.Packaging` namespace of [PayrollEngine.Lex](https://github.com/Payroll-Engine/PayrollEngine.Lex), which holds the checks and the extraction.
+
+Server packages live in the folder `mcp` of the same **package store** as lex packages (see [Lex Packages](#lex-packages) for the order in which the folder is resolved, the default folders, the exit codes and the output format). Because a server package contains a program, the store folder rules are stricter than for lex packages: besides relative paths, network paths (`\\server\share`, `//server/share`, device paths), paths with control characters and folders that resolve to a network path, a **network drive** (Windows) is rejected as well — exit code `5`. The rule is a hurdle, not a guarantee: a mounted network share on Linux or macOS is an ordinary path. The integrity of an installation rests on the hashes (`McpServers /verify`, and the check of `McpConfig`), not on the location.
+
+A server package never contains a script, and a profile never contains a secret: `McpInstall` rejects a package whose profile values look like credentials (user information or a token in a URL, a bearer token, a private key, a known token format).
+
+Additional exit codes: `6` also for a package of another platform than this machine and for an unknown profile; `-1` also for a version in use (a running server keeps its files open).
+
+### McpInstall
+Install a server package into the package store. The package is read and checked completely (sizes, hashes, paths, limits, content hash, profiles) while it is extracted into a staging folder; it becomes visible with a single rename, so an aborted installation leaves no partial version. The command locks the store while it writes. The platform of the package must be the platform of the machine. A package that belongs to another platform line (`Major.Minor`) than the console is installed with a warning. On Linux and macOS the program of the package gets the execute permission.
+
+| # | Argument | Description |
+|---|:---------|:------------|
+| 1 | `Source` | Package file, file mask with exactly one match, or `https` URL |
+
+**Named:**
+
+| Name | Default | Description |
+|:-----|:--------|:------------|
+| `Store` | environment variable, then user folder | Package store folder (local, no network drive) |
+
+**Toggles:**
+- run mode: `/execute` (default) or `/dryrun` — read and check the package, install nothing, show the expected result
+
+| Situation | Result | Exit code |
+|:----------|:-------|----------:|
+| Version not installed | `Installed` | `0` |
+| Same version, same content | `AlreadyInstalled` (nothing changes) | `0` |
+| Same version, other content | rejected | `6` |
+| Hash, size, path or limit violation, profile with credentials | rejected | `6` |
+| Platform of the package differs from this machine | rejected: `Package platform linux-x64 does not match this machine (win-x64).` | `6` |
+| File mask without or with several matches | rejected | `6` |
+| Store folder not permitted, `http://` URL | rejected | `5` |
+
+**Download.** As for `LexInstall`: only `https://` URLs are accepted (`http://` is exit code `5`); the environment variable `PAYROLL_ENGINE_PACKAGE_TOKEN`, if set, is sent as `Authorization: Bearer <value>` to the host of the given URL only; redirects are followed only to `https`; the size limit of a server package (1 GiB) and the time limit of 10 minutes apply. The installation record stores the file name and `download` as source, never the URL.
+
+**Output:**
+```
+Source           Example.Server.1.3.1.win-x64.mcppkg
+Package          Example.Server
+Version          1.3.1
+Platform         win-x64
+Content hash     sha256:0f6e…
+Store            C:\Users\me\AppData\Local\PayrollEngine\packages
+Install folder   C:\Users\me\AppData\Local\PayrollEngine\packages\mcp\Example.Server\1.3.1
+Program          C:\Users\me\AppData\Local\PayrollEngine\packages\mcp\Example.Server\1.3.1\server\Example.Server.exe
+Profiles         read-only, extended
+Result           Installed
+Next             McpConfig read-only
+```
+
+**Examples:**
+```cmd
+McpInstall Example.Server.1.3.1.win-x64.mcppkg
+McpInstall Example.Server.*.win-x64.mcppkg /dryrun
+McpInstall Example.Server.1.3.1.win-x64.mcppkg Store:C:\PayrollEngine\packages
+McpInstall https://example.org/packages/Example.Server.1.3.1.win-x64.mcppkg
+```
+
+The file type `.mcppkg` can be registered with the operating system ([File Type Registration](../README.md#file-type-registration)): a double click then runs `McpInstall "<file>" /wait`.
+
+---
+
+### McpServers
+List the installed server packages. A missing or empty store is an empty list (exit code `0`); the command never creates the store.
+
+| # | Argument | Description |
+|---|:---------|:------------|
+| 1 | `PackageId` | Show only this package (optional) |
+
+**Named:**
+
+| Name | Default | Description |
+|:-----|:--------|:------------|
+| `Store` | environment variable, then user folder | Package store folder |
+
+**Toggles:**
+- check depth: `/quick` (default) or `/verify`
+
+Each version is listed with package identifier, version (the default version is marked `*`: the highest version without pre-release suffix), platform, profiles, installation time and state: `Ok`, `Incomplete` (no installation record), `Unreadable` (the manifest cannot be read) or `Damaged` (the content hash does not match, or with `/verify` a file differs).
+
+Without `/verify` only manifests and installation records are read. With `/verify` every installed file listed in the manifest is compared with its size and hash, and unlisted files and links are reported; the first difference is shown per version. With `/verify` the exit code is `6` if a version is not `Ok`.
+
+**Examples:**
+```cmd
+McpServers
+McpServers Example.Server /verify
+McpServers Store:C:\PayrollEngine\packages
+```
+
+---
+
+### McpConfig
+Write the entry of an installed server package for the configuration of an MCP client. Before anything is written, every file of the version is checked like `McpServers /verify`; a finding is exit code `6` and nothing is written. The entry holds the absolute path of the program, no arguments, and the environment of the chosen profile: the placeholder `${packageStore}` is replaced by the store folder and `${installDirectory}` by the installation folder of the version.
+
+**The command never writes an API key or another secret.** A variable that the profile lists as a secret appears with the placeholder `<set from your secret store>`; the value comes from the secret store of the operator. The command reads no secret from the environment and changes no client configuration — the entry is copied into the client configuration by hand or by a tool of the operator.
+
+| # | Argument | Description |
+|---|:---------|:------------|
+| 1 | `Profile` | Name of a profile of the package (the profiles are shown by `McpInstall` and `McpServers`) |
+
+**Named:**
+
+| Name | Default | Description |
+|:-----|:--------|:------------|
+| `PackageId` | the installed package | Package identifier; may be omitted if exactly one server package is installed (several packages: exit code `5`) |
+| `Version` | default version | Version to use |
+| `Client` | `mcpServers` | Layout of the entry: `mcpServers` or `vscode` |
+| `Output` | none | New file for the entry (only the JSON). An existing file is never overwritten (exit code `6`). Without `Output` the entry is part of the output |
+| `Store` | environment variable, then user folder | Package store folder |
+
+An unknown profile lists the profiles of the package and is exit code `6`.
+
+**Output** (`Client:mcpServers`):
+```
+Package          Example.Server
+Version          1.3.1
+Profile          read-only (Read access)
+Client           mcpServers
+Program          C:\Users\me\AppData\Local\PayrollEngine\packages\mcp\Example.Server\1.3.1\server\Example.Server.exe
+Secrets          ExampleApiKey (placeholder in the entry)
+Client entry:
+{
+  "mcpServers": {
+    "example-server": {
+      "command": "C:\\Users\\me\\AppData\\Local\\PayrollEngine\\packages\\mcp\\Example.Server\\1.3.1\\server\\Example.Server.exe",
+      "args": [],
+      "env": {
+        "Example__Permissions": "Read",
+        "Example__Store": "C:\\Users\\me\\AppData\\Local\\PayrollEngine\\packages",
+        "ExampleApiKey": "<set from your secret store>"
+      }
+    }
+  }
+}
+```
+
+With `Client:vscode` the entry is `{"servers": {"<serverName>": {"type": "stdio", "command": …, "args": [], "env": {…}}}}`.
+
+**Examples:**
+```cmd
+McpConfig read-only
+McpConfig read-only PackageId:Example.Server Version:1.3.1 Client:vscode
+McpConfig read-only Output:C:\Temp\example-entry.json
+```
+
+---
+
+### McpUninstall
+Remove installed versions of a server package from the package store. Each version is moved out of the store and then deleted. A package or version that is not installed is exit code `6`. If a file of the version is open (a running server), the version stays, the message names the cause and the exit code is `-1`. A client entry that points to a removed version no longer starts.
+
+| # | Argument | Description |
+|---|:---------|:------------|
+| 1 | `PackageId` | Package identifier |
+| 2 | `Version` | Version to remove (default: all versions) |
+
+**Named:**
+
+| Name | Default | Description |
+|:-----|:--------|:------------|
+| `Store` | environment variable, then user folder | Package store folder |
+
+**Examples:**
+```cmd
+McpUninstall Example.Server
+McpUninstall Example.Server 1.3.1
 ```
 
 ---
