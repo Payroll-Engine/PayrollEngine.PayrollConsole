@@ -20,6 +20,6 @@
 		<PackageReference Include="ClosedXML" Version="0.105.1" />
 		<PackageReference Include="PayrollEngine.Client.Services" Version="$(PayrollEngineVersion)" />
 		<PackageReference Include="PayrollEngine.Document" Version="$(PayrollEngineVersion)" />
-		<PackageReference Include="PayrollEngine.Lex" Version="$(PayrollEngineVersion)" />
+		<PackageReference Include="PayrollEngine.Lex" Version="$(LexVersion)" />
 	</ItemGroup>
 </Project>
