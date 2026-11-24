@@ -114,20 +114,22 @@ internal sealed class LexPackageRepo : IDisposable
     private async Task AddSatellite(string satellite, string rate)
     {
         var directory = Path.Combine(Root, satellite);
+        // the year at the end of the satellite name is the cycle: Data.Tax.2025 is valid from 2025-01-01
+        var validFrom = satellite.Length > 4 && int.TryParse(satellite[^4..], out var year) ? $"{year}-01-01" : "2026-01-01";
         Directory.CreateDirectory(Path.Combine(directory, "Regulation"));
         Directory.CreateDirectory(LexDirectory(satellite));
         await File.WriteAllTextAsync(Path.Combine(directory, "regulation-package.json"),
             $"{{ \"packageId\": \"Example.{satellite}\", \"regulationName\": \"{satellite}\" }}");
         await File.WriteAllTextAsync(Path.Combine(directory, "Regulation", "Tax.json"),
             "{ \"tenants\": [ { \"regulations\": [ { \"name\": \"" + satellite + "\", \"namespace\": \"XX\", " +
-            "\"validFrom\": \"2026-01-01T00:00:00Z\", \"lookups\": [ { \"name\": \"TaxRates\", \"values\": [ " +
+            "\"validFrom\": \"" + validFrom + "T00:00:00Z\", \"lookups\": [ { \"name\": \"TaxRates\", \"values\": [ " +
             "{ \"key\": \"A\", \"value\": \"" + rate + "\" } ] } ] } ] } ] }");
         File.WriteAllBytes(Path.Combine(LexDirectory(satellite), EvidenceFileName), [1, 2, 3, 4]);
         var manifest = new Manifest
         {
             Authority = "XX",
             Regulation = "Data.Tax",
-            ValidFrom = "2026-01-01",
+            ValidFrom = validFrom,
             Provider = "Example Tax Authority",
             Sources = [new Source { Url = "https://example.org/tax-guide", Description = "Tax guide" }],
             Values =

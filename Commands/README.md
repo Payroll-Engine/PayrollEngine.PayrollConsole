@@ -448,6 +448,7 @@ Lifecycle of a satellite:
 | Next cycle | `LexRollover` | Satellite of the next cycle with open entries |
 | Deliver | `LexPack` | Lex package (`.lexpkg`) with the frozen snapshots (see [Lex Packages](#lex-packages)) |
 | Install | `LexInstall`, `LexPackages`, `LexUninstall` | Packages in the local package store: install, list and verify, remove |
+| Compare | `LexDiff` | Differences between two package versions (installed or package files) |
 
 Except `LexRollover` (payroll calendar), the Lex commands work on files only and require no backend connection.
 
@@ -768,7 +769,7 @@ LexRollover Data.Tax.2026 Date:2027-07-01 Tenant:MyTenant Calendar:FiscalYear
 
 ### Lex Packages
 
-A lex package (`.lexpkg`) delivers the frozen snapshots of one or more data satellites as a single file: the `snapshot.json`, the lookup index and the content files of every satellite, optionally the evidence documents. Packages contain data only, never scripts. `LexPack` creates a package from a declaration `lex-package.json` in the regulation repository; `LexInstall`, `LexPackages` and `LexUninstall` manage the installed packages in a local **package store**. None of these commands needs a backend connection; the commands are thin wrappers over the `PayrollEngine.Lex.Packaging` namespace of [PayrollEngine.Lex](https://github.com/Payroll-Engine/PayrollEngine.Lex), which holds the checks and the extraction.
+A lex package (`.lexpkg`) delivers the frozen snapshots of one or more data satellites as a single file: the `snapshot.json`, the lookup index and the content files of every satellite, optionally the evidence documents. Packages contain data only, never scripts. `LexPack` creates a package from a declaration `lex-package.json` in the regulation repository; `LexInstall`, `LexPackages` and `LexUninstall` manage the installed packages in a local **package store**; `LexDiff` compares two versions. None of these commands needs a backend connection; the commands are thin wrappers over the `PayrollEngine.Lex.Packaging` namespace of [PayrollEngine.Lex](https://github.com/Payroll-Engine/PayrollEngine.Lex), which holds the checks and the extraction.
 
 **Package store.** The folder is resolved in this order: the argument `Store:`, the environment variable `PAYROLL_ENGINE_PACKAGE_STORE`, the default folder of the current user:
 
@@ -787,7 +788,7 @@ The folder must be a fully qualified local path. Relative paths, network paths (
 | `0` | Success; also: already installed with the same content, empty store, a comparison with differences |
 | `3` | Download failed (status, time limit, size) |
 | `5` | Missing or invalid argument, store folder not permitted, download URL not `https` |
-| `6` | Declaration or package invalid, hash mismatch, same version with other content, package or version not installed, `LexPackages /verify` with a finding, ambiguous file mask |
+| `6` | Declaration or package invalid, hash mismatch, same version with other content, package or version not installed, `LexPackages /verify` with a finding, ambiguous file mask, `LexDiff` with a missing or invalid version or file or an unknown satellite |
 | `-1` | Unexpected error (I/O, store locked by another process, version in use) |
 
 Every output line is a label (17 characters wide) followed by the value. No command prints a token or the query of a URL.
@@ -935,6 +936,43 @@ Remove installed versions of a lex package from the package store. Each version 
 ```cmd
 LexUninstall Example.Regulation.XX.Lex
 LexUninstall Example.Regulation.XX.Lex 2026.1
+```
+
+---
+
+#### LexDiff
+Compare two versions of a lex package, either two installed versions of a package or two package files (checked like `LexInstall /dryrun`, nothing is installed). The comparison reads the snapshots and the lookup indexes only; evidence documents are not compared, so the same package at the `snapshot` and at the `evidence` level shows no difference. Differences are no error: the exit code is `0`. A package, version or file that is missing or invalid, or an unknown satellite, is exit code `6`; a wrong number of arguments is exit code `5`.
+
+| # | Argument | Description |
+|---|:---------|:------------|
+| 1 | `PackageId` or `FileA` | Package identifier, or the first (older) package file |
+| 2 | `VersionA` or `FileB` | First (older) version, or the second (newer) package file |
+| 3 | `VersionB` | Second (newer) version (package identifier form only) |
+
+**Named:**
+
+| Name | Default | Description |
+|:-----|:--------|:------------|
+| `Store` | environment variable, then user folder | Package store folder (package identifier form only) |
+| `Satellite` | all satellites | Compare this satellite only |
+
+Compared per satellite (sorted by name): `added`, `removed`, `changed` (other source hash, entries, sources or lookup index) or `unchanged`. Entries are compared by key (`+` added, `-` removed, `~` changed with the changed fields `content`, `contentFile`, `contentMap`, `unit`, `sourceUrls`, `sourceLocation`, `sourceQuote`, `referenceYear`, `legalReference`, `documentRef`, `verification`, `open`; a content file or map is compared by its hash), sources by URL, the lookup index by lookup and value key. The summary counts the satellites of all kinds and the entries and sources of the changed satellites.
+
+**Output:**
+```
+Package          Example.Regulation.XX.Lex
+Versions         2026.1 -> 2026.2
+Satellite        Data.Tax.2025    added (1 entries)
+Satellite        Data.Tax.2026    changed
+  ~ TaxRates.A                    content
+Summary          satellites +1 -0 ~1; entries +0 -0 ~1; sources +0 -0 ~0
+```
+
+**Examples:**
+```cmd
+LexDiff Example.Regulation.XX.Lex 2026.1 2026.2
+LexDiff Example.Regulation.XX.Lex 2026.1 2026.2 Satellite:Data.Tax.2026
+LexDiff Example.Regulation.XX.Lex.2026.1.lexpkg Example.Regulation.XX.Lex.2026.2.lexpkg
 ```
 
 ---

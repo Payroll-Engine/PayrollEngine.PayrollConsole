@@ -111,6 +111,7 @@ The Payroll Console provides the following commands, grouped by area. For detail
 | `LexInstall` | Install a lex package (file, file mask or `https` URL) into the local package store |
 | `LexPackages` | List the installed lex packages, optionally verify every installed file |
 | `LexUninstall` | Remove installed lex package versions from the package store |
+| `LexDiff` | Compare two lex package versions (installed versions or package files) |
 
 ### Load Test
 

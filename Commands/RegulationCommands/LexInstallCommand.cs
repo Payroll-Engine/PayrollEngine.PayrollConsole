@@ -173,7 +173,7 @@ internal sealed class LexInstallCommand : CommandBase<LexInstallParameters>
     /// <summary>
     /// An existing file, or the single match of a file mask; null with the reason otherwise
     /// </summary>
-    private static string ResolveFile(string source, out string problem)
+    internal static string ResolveFile(string source, out string problem)
     {
         // the arguments are validated before (LexInstallParameters.Problem); this states the contract
         ArgumentException.ThrowIfNullOrWhiteSpace(source);

@@ -3090,6 +3090,103 @@
             Parse command parameters
             </summary>
         </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffCommand">
+            <summary>
+            Compares two versions of a lex package: two installed versions of a package, or two package files.
+            A thin wrapper over <see cref="T:PayrollEngine.Lex.Packaging.LexPackageDiff"/>; the console needs no backend and changes nothing.
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffCommand.EnvironmentVariable">
+            <summary>Environment variable reader (tests)</summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffCommand.Execute(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffCommand.Summary(PayrollEngine.Lex.Packaging.LexPackageDiff)">
+            <summary>
+            Counts of the summary: satellites of all kinds, entries and sources of the changed satellites
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffCommand.Fail(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.ProgramExitCode,System.String)">
+            <summary>
+            Display the failure in one line and log it
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffCommand.BackendCommand">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffCommand.GetParameters(PayrollEngine.Client.Command.CommandLineParser)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffCommand.ShowHelp(PayrollEngine.Client.Command.ICommandConsole)">
+            <inheritdoc />
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters">
+            <summary>
+            LexDiff command parameters: a package identifier with two installed versions, or two package files
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.PackageId">
+            <summary>
+            Package identifier of the installed versions (first form)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.VersionA">
+            <summary>
+            First (older) installed version (first form)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.VersionB">
+            <summary>
+            Second (newer) installed version (first form)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.FileA">
+            <summary>
+            First (older) package file (second form)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.FileB">
+            <summary>
+            Second (newer) package file (second form)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.Store">
+            <summary>
+            Package store folder of the first form (default: environment variable or the folder of the current user)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.Satellite">
+            <summary>
+            Compare one satellite only (default: all satellites)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.ArgumentCount">
+            <summary>
+            Number of positional arguments given
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.IsFileForm">
+            <summary>
+            True for the form with two package files
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.Toggles">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.Problem">
+            <summary>
+            The first problem of the arguments, null when valid (reported with exit code 5)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.Test">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
+            <summary>
+            Parse command parameters
+            </summary>
+        </member>
         <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexFetchCommand">
             <summary>
             Downloads a source document unchanged into the .lex folder and declares it in files[]
