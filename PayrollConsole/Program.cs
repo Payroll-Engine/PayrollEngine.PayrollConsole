@@ -36,8 +36,8 @@ sealed class Program : ConsoleProgram<Program>
     /// <inheritdoc />
     protected override Task SetupLogAsync()
     {
-        // logger setup
-        Configuration.Configuration.SetupSerilog();
+        // logger setup: a file sink without path writes to the default log folder of the user
+        ConsoleLog.WithDefaultPath(Configuration.Configuration).SetupSerilog();
 
         // command manager
         CommandManager = new CommandManager(Console, Logger);

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # register-pecmd.sh
-# Registers the .pecmd file extension for the current user on Linux and macOS.
+# Registers the file extensions of the Payroll Engine Console for the current user on Linux and macOS:
+#   .pecmd   command file, opened with the console
+#   .lexpkg  lex package, opened with: LexInstall "<file>" /wait
 # Usage: ./register-pecmd.sh [--console-path <path>] [--unregister]
 
 set -euo pipefail
@@ -20,11 +22,13 @@ PLATFORM="$(uname -s)"
 WRAPPER="$HOME/.local/bin/pecmd"
 DESKTOP_FILE="$HOME/.local/share/applications/payrollconsole.desktop"
 MIME_FILE="$HOME/.local/share/mime/packages/application-x-pecmd.xml"
+LEXPKG_DESKTOP_FILE="$HOME/.local/share/applications/payrollconsole-lexinstall.desktop"
+LEXPKG_MIME_FILE="$HOME/.local/share/mime/packages/application-x-payrollengine-lexpkg.xml"
 
 # ── Unregister ────────────────────────────────────────────────────────────────
 if [[ $UNREGISTER -eq 1 ]]; then
-    echo "Removing .pecmd registration..."
-    rm -f "$WRAPPER" "$DESKTOP_FILE" "$MIME_FILE"
+    echo "Removing .pecmd and .lexpkg registration..."
+    rm -f "$WRAPPER" "$DESKTOP_FILE" "$MIME_FILE" "$LEXPKG_DESKTOP_FILE" "$LEXPKG_MIME_FILE"
     if [[ "$PLATFORM" == "Linux" ]]; then
         update-mime-database "$HOME/.local/share/mime" 2>/dev/null || true
         update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
@@ -70,6 +74,15 @@ if [[ "$PLATFORM" == "Linux" ]]; then
   </mime-type>
 </mime-info>
 EOF
+    cat > "$LEXPKG_MIME_FILE" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-payrollengine-lexpkg">
+    <comment>Payroll Engine Lex Package</comment>
+    <glob pattern="*.lexpkg"/>
+  </mime-type>
+</mime-info>
+EOF
     update-mime-database "$HOME/.local/share/mime" 2>/dev/null || true
 
     mkdir -p "$HOME/.local/share/applications"
@@ -83,15 +96,29 @@ Exec=$CONSOLE_PATH %f
 MimeType=application/x-pecmd;
 NoDisplay=true
 EOF
+    # a lex package is installed, not run: the terminal window shows the result (/wait keeps it open)
+    cat > "$LEXPKG_DESKTOP_FILE" <<EOF
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Payroll Console - Install Lex Package
+Comment=Install a Payroll Engine lex package
+Exec="$CONSOLE_PATH" LexInstall "%f" /wait
+MimeType=application/x-payrollengine-lexpkg;
+Terminal=true
+NoDisplay=true
+EOF
     update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
     xdg-mime default payrollconsole.desktop application/x-pecmd 2>/dev/null || true
-    echo "MIME and desktop integration registered."
+    xdg-mime default payrollconsole-lexinstall.desktop application/x-payrollengine-lexpkg 2>/dev/null || true
+    echo "MIME and desktop integration registered (.pecmd, .lexpkg)."
 fi
 
 # ── macOS: note on double-click support ──────────────────────────────────────
 if [[ "$PLATFORM" == "Darwin" ]]; then
     echo ""
     echo "macOS: Shell wrapper registered. Terminal usage (./file.pecmd or pecmd file.pecmd) works now."
+    echo "Install a lex package in the terminal with: pecmd LexInstall <file>.lexpkg"
     echo "For double-click support, place PayrollConsole.app in /Applications and associate"
     echo "via: duti -s com.payrollengine.console .pecmd all"
 fi

@@ -107,6 +107,10 @@ The Payroll Console provides the following commands, grouped by area. For detail
 | `LexCheck` | Check lex manifests against the lookup values of their data regulation |
 | `LexApply` | Write the lex values into the lookup values of the data regulation |
 | `LexRollover` | Prepare the data regulation satellite of the next cycle |
+| `LexPack` | Pack the frozen lex snapshots of data satellites into a lex package (`.lexpkg`) |
+| `LexInstall` | Install a lex package (file, file mask or `https` URL) into the local package store |
+| `LexPackages` | List the installed lex packages, optionally verify every installed file |
+| `LexUninstall` | Remove installed lex package versions from the package store |
 
 ### Load Test
 
@@ -240,13 +244,20 @@ OwnerTest.pecmd owner:Test01
 
 ### File Type Registration
 
-The release package includes setup scripts that register the `.pecmd` extension with the
+The release package includes setup scripts that register the `.pecmd` and `.lexpkg` extensions with the
 operating system. Registration is scoped to the current user and does not require
 administrator privileges.
 
+| Extension | Opens with | MIME type (Linux) |
+|:--|:--|:--|
+| `.pecmd` | Run the command file | `application/x-pecmd` |
+| `.lexpkg` | `LexInstall "<file>" /wait` — install the lex package and keep the window open | `application/x-payrollengine-lexpkg` |
+
+A `.lexpkg` package contains data only; the registration adds no script to a package. Unregistering removes both extensions.
+
 > **Important:** Run the registration script from the **published console folder**
 > (e.g. `Bin\Console\`) where `PayrollEngine.PayrollConsole.exe` is located,
-> not from the source repository.
+> not from the source repository. Run it again after moving the console folder.
 
 **Windows** — run from `Bin\Console\`:
 ```powershell
@@ -469,7 +480,15 @@ If a key is required to access the backend API, it must be obtained from one of 
 ---
 
 ## Application Logs
-The payroll console stores its logs in the application folder `logs`.
+The payroll console writes a rolling daily log file (the last 7 files are kept). The default location is a fixed folder of the current user:
+
+| System | Log folder |
+|:--|:--|
+| Windows | `%LOCALAPPDATA%\PayrollEngine\Console\logs` |
+| Linux | `$XDG_DATA_HOME/PayrollEngine/Console/logs`, otherwise `~/.local/share/PayrollEngine/Console/logs` |
+| macOS | `~/Library/Application Support/PayrollEngine/Console/logs` |
+
+The file is named `log-<yyyyMMdd>.log`. A failed `LexInstall` shows the path of the log file. To write the log elsewhere, set the file path of the `File` sink in the `Serilog` section of `appsettings.json` (a relative path is relative to the working directory). If the log folder cannot be created, the console writes a warning to stderr and runs without a log file.
 
 ---
 

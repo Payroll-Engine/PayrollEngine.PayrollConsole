@@ -196,6 +196,54 @@
             <param name="console">The console to display errors</param>
             <returns>The program exit code</returns>
         </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.ConsoleLog">
+            <summary>
+            Default location of the console log file.
+            The default is a fixed folder of the current user:
+            <c>&lt;LocalApplicationData&gt;/PayrollEngine/Console/logs/log-.log</c>.
+            A file sink with a configured <c>path</c> keeps that path, with the same meaning as before (a relative path
+            is relative to the working directory).
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ConsoleLog.CurrentFile">
+            <summary>
+            The log file of the running console (today's file of the rolling file sink), null without file log
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ConsoleLog.DefaultDirectory">
+            <summary>
+            Default log folder of the current user
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ConsoleLog.DefaultPath">
+            <summary>
+            Default path pattern of the rolling log file
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ConsoleLog.WithDefaultPath(Microsoft.Extensions.Configuration.IConfiguration,System.IO.TextWriter,System.String)">
+            <summary>
+            Complete the configuration of the file log sinks: a sink without <c>path</c> gets the default path.
+            When the default folder cannot be created a warning is written and the console runs without file log.
+            </summary>
+            <param name="configuration">The program configuration</param>
+            <param name="warnings">Receives the warning, default stderr</param>
+            <param name="defaultPath">Default path pattern (tests), default <see cref="M:PayrollEngine.PayrollConsole.Commands.ConsoleLog.DefaultPath"/></param>
+            <returns>The configuration to set up the logger with</returns>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ConsoleLog.LogFile(System.String,System.String,System.DateTime)">
+            <summary>
+            The file a rolling file sink writes at a time: the date of the rolling interval is inserted before
+            the file extension (<c>logs/log-.log</c> becomes <c>logs/log-20261124.log</c> for a daily interval)
+            </summary>
+            <param name="path">Configured path pattern</param>
+            <param name="rollingInterval">Serilog rolling interval name, default <c>Day</c></param>
+            <param name="time">Time of the log entry</param>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ConsoleLog.RemoveWriteTo(System.Collections.Generic.Dictionary{System.String,System.String},System.String)">
+            <summary>
+            Remove the top level entry of <c>Serilog:WriteTo</c> that holds a sink, and renumber the following entries
+            </summary>
+        </member>
         <member name="T:PayrollEngine.PayrollConsole.Commands.DiagnosticsCommands.ConsoleWriteMode">
             <summary>
             Console write mode
@@ -2747,6 +2795,19 @@
             A positional argument is missing when a named argument (Name:value) takes its place
             </summary>
         </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexArguments.Positionals(PayrollEngine.Client.Command.CommandLineParser,System.String[])">
+            <summary>
+            The positional arguments after the command name, in order. Toggles (<c>/name</c>, <c>-name</c>) and the
+            named arguments given in <paramref name="namedArguments"/> are skipped. A value that starts with a path
+            separator but contains a further separator, a dot or a colon is a path (a Linux file path
+            <c>/home/me/file.lexpkg</c>), not a toggle.
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexArguments.IsToggle(System.String)">
+            <summary>
+            Whether the argument is a toggle such as <c>/dryrun</c> and not a file path
+            </summary>
+        </member>
         <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexAttestCommand">
             <summary>
             Records the manual verification of lex entries (verifiedBy, verifiedOn, evidence)
@@ -3087,6 +3148,87 @@
             Parse command parameters
             </summary>
         </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallCommand">
+            <summary>
+            Installs a lex package (.lexpkg) into the local package store.
+            A thin wrapper over <see cref="T:PayrollEngine.Lex.Packaging.LexPackageStore"/>; the console needs no backend. The source is a file, a file
+            mask with exactly one match or a https URL.
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallCommand.EnvironmentVariable">
+            <summary>Environment variable reader (tests)</summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallCommand.DownloadHandler">
+            <summary>Message handler of the download (tests)</summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallCommand.Execute(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallParameters)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallCommand.Fail(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.ProgramExitCode,System.String)">
+            <summary>
+            Display the failure: cause in one line, then the log file
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallCommand.IsUrl(System.String)">
+            <summary>
+            A source with a scheme is a URL, otherwise a file or file mask
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallCommand.DisplaySource(System.String)">
+            <summary>
+            The source for output: a URL without user information, query and fragment
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallCommand.ResolveFile(System.String,System.String@)">
+            <summary>
+            An existing file, or the single match of a file mask; null with the reason otherwise
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallCommand.BackendCommand">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallCommand.GetParameters(PayrollEngine.Client.Command.CommandLineParser)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallCommand.ShowHelp(PayrollEngine.Client.Command.ICommandConsole)">
+            <inheritdoc />
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallParameters">
+            <summary>
+            LexInstall command parameters
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallParameters.Source">
+            <summary>
+            Package file, file mask with exactly one match, or https URL
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallParameters.Store">
+            <summary>
+            Package store folder (default: environment variable or the folder of the current user)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallParameters.RunMode">
+            <summary>
+            Dry-run mode: check the package, install nothing (default: Execute)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallParameters.Toggles">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallParameters.Problem">
+            <summary>
+            The first problem of the arguments, null when valid (reported with exit code 5)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallParameters.Test">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
+            <summary>
+            Parse command parameters
+            </summary>
+        </member>
         <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexOverwriteMode">
             <summary>
             Lex command handling of existing results: snapshot.json (LexSnapshot), evidence files (LexFetch)
@@ -3101,6 +3243,162 @@
         <member name="F:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexOverwriteMode.Overwrite">
             <summary>
             Replace the existing result
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackageRunMode">
+            <summary>
+            Run mode of the lex package commands that write (LexPack, LexInstall)
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackageRunMode.Execute">
+            <summary>
+            Normal execution (default)
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackageRunMode.DryRun">
+            <summary>
+            Run all checks, write nothing
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesCommand">
+            <summary>
+            Lists the installed lex packages with their state.
+            A thin wrapper over <see cref="T:PayrollEngine.Lex.Packaging.LexPackageStore"/>; the console needs no backend and creates nothing.
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesCommand.EnvironmentVariable">
+            <summary>Environment variable reader (tests)</summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesCommand.Execute(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesParameters)">
+            <inheritdoc />
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesCommand.BackendCommand">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesCommand.GetParameters(PayrollEngine.Client.Command.CommandLineParser)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesCommand.ShowHelp(PayrollEngine.Client.Command.ICommandConsole)">
+            <inheritdoc />
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesParameters">
+            <summary>
+            LexPackages command parameters
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesParameters.PackageId">
+            <summary>
+            Package identifier filter (default: all packages)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesParameters.Store">
+            <summary>
+            Package store folder (default: environment variable or the folder of the current user)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesParameters.VerifyMode">
+            <summary>
+            Check depth: content hash only, or every installed file (default: Quick)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesParameters.Toggles">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesParameters.Problem">
+            <summary>
+            The first problem of the arguments, null when valid (reported with exit code 5)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesParameters.Test">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
+            <summary>
+            Parse command parameters
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesVerifyMode">
+            <summary>
+            Check depth of the LexPackages command
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesVerifyMode.Quick">
+            <summary>
+            Read manifests and installation records, check the content hash only (default)
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesVerifyMode.Verify">
+            <summary>
+            Check every installed file, including evidence documents
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackCommand">
+            <summary>
+            Packs the frozen lex snapshots of data satellites into a lex package (.lexpkg).
+            A thin wrapper over <see cref="T:PayrollEngine.Lex.Packaging.LexPackageBuilder"/>; the console needs no backend.
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackCommand.Execute(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters)">
+            <inheritdoc />
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackCommand.BackendCommand">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackCommand.GetParameters(PayrollEngine.Client.Command.CommandLineParser)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackCommand.ShowHelp(PayrollEngine.Client.Command.ICommandConsole)">
+            <inheritdoc />
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters">
+            <summary>
+            LexPack command parameters
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.Declaration">
+            <summary>
+            Path of the package declaration lex-package.json
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.Output">
+            <summary>
+            Output folder (default: nupkgs next to the declaration)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.Evidence">
+            <summary>
+            Evidence level that overrides the declaration: snapshot or evidence
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.RunMode">
+            <summary>
+            Dry-run mode: all checks, nothing written (default: Execute)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.SchemaMode">
+            <summary>
+            Print the JSON Schema of the declaration and exit
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.EvidenceLevel">
+            <summary>
+            The evidence level of the argument, null when not given or invalid
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.Toggles">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.Problem">
+            <summary>
+            The first problem of the arguments, null when valid (reported with exit code 5)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.Test">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
+            <summary>
+            Parse command parameters
             </summary>
         </member>
         <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexRolloverCommand">
@@ -3289,6 +3587,63 @@
             <inheritdoc />
         </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexSnapshotParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
+            <summary>
+            Parse command parameters
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallCommand">
+            <summary>
+            Removes installed lex package versions from the local package store.
+            A thin wrapper over <see cref="T:PayrollEngine.Lex.Packaging.LexPackageStore"/>; the console needs no backend.
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallCommand.EnvironmentVariable">
+            <summary>Environment variable reader (tests)</summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallCommand.Execute(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallParameters)">
+            <inheritdoc />
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallCommand.BackendCommand">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallCommand.GetParameters(PayrollEngine.Client.Command.CommandLineParser)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallCommand.ShowHelp(PayrollEngine.Client.Command.ICommandConsole)">
+            <inheritdoc />
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallParameters">
+            <summary>
+            LexUninstall command parameters
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallParameters.PackageId">
+            <summary>
+            Package identifier
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallParameters.Version">
+            <summary>
+            Version to remove (default: all versions of the package)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallParameters.Store">
+            <summary>
+            Package store folder (default: environment variable or the folder of the current user)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallParameters.Toggles">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallParameters.Problem">
+            <summary>
+            The first problem of the arguments, null when valid (reported with exit code 5)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallParameters.Test">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
             <summary>
             Parse command parameters
             </summary>
@@ -3551,6 +3906,95 @@
             Parse command parameters
             </summary>
             <param name="parser">Parameter parser</param>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloadException">
+            <summary>
+            The download of a package failed (status, size, redirect)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloadException.#ctor(System.String,System.Exception)">
+            <summary>
+            The download of a package failed (status, size, redirect)
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloader">
+            <summary>
+            Downloads a package file over https. The bearer token goes only to the host of the given URL; redirects are
+            followed only to https, and the token is not sent to another host.
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloader.#ctor(System.Net.Http.HttpMessageHandler)">
+            <summary>
+            Downloads a package file over https. The bearer token goes only to the host of the given URL; redirects are
+            followed only to https, and the token is not sent to another host.
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloader.MaxRedirects">
+            <summary>Maximum number of redirects</summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloader.DownloadTimeout">
+            <summary>Time limit of a download</summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloader.Problem(System.String)">
+            <summary>
+            Why a source is no valid download URL: only <c>https://</c> is permitted. Null for a valid URL.
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloader.Display(System.String)">
+            <summary>
+            The URL without user information, query and fragment, for output and log
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloader.FileNameOf(System.String)">
+            <summary>
+            File name of a download from the last segment of the URL
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloader.DownloadAsync(System.String,System.String,System.String,System.Int64,System.Threading.CancellationToken)">
+            <summary>
+            Download into a folder
+            </summary>
+            <param name="url">https URL</param>
+            <param name="token">Bearer token, null or empty for none</param>
+            <param name="folder">Existing target folder; the file is named after the URL</param>
+            <param name="maxBytes">Maximum size of the file</param>
+            <param name="cancellationToken">Cancellation token</param>
+            <returns>Path of the downloaded file</returns>
+            <exception cref="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloadException">Status, size or redirect not accepted</exception>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageStoreLocation">
+            <summary>
+            Location of the local package store and identification of the console in installation records
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageStoreLocation.StoreVariable">
+            <summary>Environment variable with the package store folder</summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageStoreLocation.TokenVariable">
+            <summary>Environment variable with the bearer token for package downloads</summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageStoreLocation.Resolve(System.String,System.Func{System.String,System.String})">
+            <summary>
+            Resolve the store folder: the argument <c>Store:</c>, the environment variable, the user default
+            </summary>
+            <param name="storeArgument">Value of the argument <c>Store:</c>, null when not given</param>
+            <param name="environment">Environment variable reader, default the process environment</param>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageStoreLocation.Open(System.String,System.Func{System.String,System.String})">
+            <summary>
+            Open the store; the folder must pass the path rule of the library
+            </summary>
+            <exception cref="T:PayrollEngine.Lex.Packaging.PackageStoreException">The folder is not permitted</exception>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageStoreLocation.ConsoleVersion">
+            <summary>
+            Console version without build metadata, e.g. <c>1.3.1</c>
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageStoreLocation.Tool(System.String)">
+            <summary>
+            The tool entry of installation records and manifests, e.g. <c>pecmd LexInstall 1.3.1</c>
+            </summary>
         </member>
         <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.RegulationDryRun">
             <summary>

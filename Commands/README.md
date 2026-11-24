@@ -446,6 +446,8 @@ Lifecycle of a satellite:
 | Write regulation | `LexApply` | Lex values in the lookup values of the regulation |
 | Check | `LexVerify`, `LexCheck` | Snapshot intact; regulation, lex and evidence consistent |
 | Next cycle | `LexRollover` | Satellite of the next cycle with open entries |
+| Deliver | `LexPack` | Lex package (`.lexpkg`) with the frozen snapshots (see [Lex Packages](#lex-packages)) |
+| Install | `LexInstall`, `LexPackages`, `LexUninstall` | Packages in the local package store: install, list and verify, remove |
 
 Except `LexRollover` (payroll calendar), the Lex commands work on files only and require no backend connection.
 
@@ -762,6 +764,177 @@ Next steps after the rollover: enter and verify the values of the open entries, 
 ```cmd
 LexRollover Data.Tax.2026 Date:2027-01-01 Tenant:MyTenant /dryrun
 LexRollover Data.Tax.2026 Date:2027-07-01 Tenant:MyTenant Calendar:FiscalYear
+```
+
+### Lex Packages
+
+A lex package (`.lexpkg`) delivers the frozen snapshots of one or more data satellites as a single file: the `snapshot.json`, the lookup index and the content files of every satellite, optionally the evidence documents. Packages contain data only, never scripts. `LexPack` creates a package from a declaration `lex-package.json` in the regulation repository; `LexInstall`, `LexPackages` and `LexUninstall` manage the installed packages in a local **package store**. None of these commands needs a backend connection; the commands are thin wrappers over the `PayrollEngine.Lex.Packaging` namespace of [PayrollEngine.Lex](https://github.com/Payroll-Engine/PayrollEngine.Lex), which holds the checks and the extraction.
+
+**Package store.** The folder is resolved in this order: the argument `Store:`, the environment variable `PAYROLL_ENGINE_PACKAGE_STORE`, the default folder of the current user:
+
+| System | Default folder |
+|:-------|:---------------|
+| Windows | `%LOCALAPPDATA%\PayrollEngine\packages` |
+| Linux | `$XDG_DATA_HOME/PayrollEngine/packages`, otherwise `~/.local/share/PayrollEngine/packages` |
+| macOS | `~/Library/Application Support/PayrollEngine/packages` |
+
+The folder must be a fully qualified local path. Relative paths, network paths (`\\server\share`, `//server/share`, device paths), paths with control characters and folders that resolve to a network path are rejected with exit code `5`. Only the installation commands create the folder; `LexPackages` reads and never creates it. Installed packages are never modified by other commands; their integrity rests on the hashes in the manifest (`LexPackages /verify`).
+
+**Exit codes** of the package commands:
+
+| Code | Meaning |
+|---:|:--------|
+| `0` | Success; also: already installed with the same content, empty store, a comparison with differences |
+| `3` | Download failed (status, time limit, size) |
+| `5` | Missing or invalid argument, store folder not permitted, download URL not `https` |
+| `6` | Declaration or package invalid, hash mismatch, same version with other content, package or version not installed, `LexPackages /verify` with a finding, ambiguous file mask |
+| `-1` | Unexpected error (I/O, store locked by another process, version in use) |
+
+Every output line is a label (17 characters wide) followed by the value. No command prints a token or the query of a URL.
+
+#### LexPack
+Create a lex package from the declaration `lex-package.json`. The command checks the declaration and all satellites completely before it writes; all findings are listed, not only the first. A satellite must have a current `snapshot.json` (`LexVerify` passes), no open entries and no credentials in the snapshot. A package file of the same name is never overwritten: a published version is immutable.
+
+| # | Argument | Description |
+|---|:---------|:------------|
+| 1 | `Declaration` | Path to `lex-package.json` |
+
+**Named:**
+
+| Name | Default | Description |
+|:-----|:--------|:------------|
+| `Output` | `nupkgs` next to the declaration | Target folder of the package file |
+| `Evidence` | declaration | `snapshot` or `evidence`: overrides the evidence level of the declaration. `snapshot` packs the snapshots and content files, `evidence` adds the evidence documents |
+
+**Toggles:**
+- run mode: `/execute` (default) or `/dryrun` — all checks, nothing written
+- schema output: `/schema` — print the JSON Schema of `lex-package.json` and exit
+
+A rejected declaration lists one line `Rejected  <satellite>  <rule>  <subject>: <reason>` per finding and ends with exit code `6`.
+
+**Output:**
+```
+Declaration      2026/lex-package.json
+Package          Example.Regulation.XX.Lex
+Version          2026.1
+Evidence         snapshot
+Satellite        Data.Tax.2026    entries 12  content 2  evidence 0 (3 not packed)
+Content hash     sha256:0f6e…
+Package file     nupkgs/Example.Regulation.XX.Lex.2026.1.lexpkg
+Package size     612 KB
+Package SHA-256  a41c…
+```
+
+**Examples:**
+```cmd
+LexPack 2026/lex-package.json
+LexPack 2026/lex-package.json /dryrun
+LexPack 2026/lex-package.json Output:C:\Packages Evidence:evidence
+LexPack /schema
+```
+
+#### LexInstall
+Install a lex package into the package store. The package is read and checked completely (sizes, hashes, paths, limits, content hash) while it is extracted into a staging folder; it becomes visible with a single rename, so an aborted installation leaves no partial version. The command locks the store while it writes.
+
+| # | Argument | Description |
+|---|:---------|:------------|
+| 1 | `Source` | Package file, file mask with exactly one match, or `https` URL |
+
+**Named:**
+
+| Name | Default | Description |
+|:-----|:--------|:------------|
+| `Store` | environment variable, then user folder | Package store folder |
+
+**Toggles:**
+- run mode: `/execute` (default) or `/dryrun` — read and check the package, install nothing, show the expected result
+
+| Situation | Result | Exit code |
+|:----------|:-------|----------:|
+| Version not installed | `Installed` | `0` |
+| Same version, same content, same evidence level | `AlreadyInstalled` (nothing changes) | `0` |
+| Same version, same content, other evidence level | `Replaced` | `0` |
+| Same version, other content | rejected | `6` |
+| Hash, size, path or limit violation | rejected | `6` |
+
+**Download.** Only `https://` URLs are accepted; `http://` is rejected (exit code `5`). If the environment variable `PAYROLL_ENGINE_PACKAGE_TOKEN` is set, its value is sent as `Authorization: Bearer <value>` to the host of the given URL only. Redirects are followed only to `https`, and the header is not sent to another host. The token is never an argument. The file is downloaded into a temporary folder and deleted after the run; the size limit applies to the download and the time limit is 10 minutes. The installation record stores the file name and `download` as source, never the URL.
+
+A failed installation names the cause in one line and the path of the [console log](../README.md#application-logs).
+
+**Output:**
+```
+Source           Example.Regulation.XX.Lex.2026.1.lexpkg
+Package          Example.Regulation.XX.Lex
+Version          2026.1
+Evidence         snapshot
+Satellites       Data.Tax.2026
+Content hash     sha256:0f6e…
+Store            C:\Users\me\AppData\Local\PayrollEngine\packages
+Result           Installed
+```
+
+**Examples:**
+```cmd
+LexInstall Example.Regulation.XX.Lex.2026.1.lexpkg
+LexInstall Example.Regulation.XX.Lex.*.lexpkg /dryrun
+LexInstall Example.Regulation.XX.Lex.2026.1.lexpkg Store:C:\PayrollEngine\packages
+LexInstall https://example.org/packages/Example.Regulation.XX.Lex.2026.1.lexpkg
+```
+
+The file type `.lexpkg` can be registered with the operating system ([File Type Registration](../README.md#file-type-registration)): a double click then runs `LexInstall "<file>" /wait`.
+
+#### LexPackages
+List the installed lex packages. A missing or empty store is an empty list (exit code `0`); the command never creates the store.
+
+| # | Argument | Description |
+|---|:---------|:------------|
+| 1 | `PackageId` | Show only this package (optional) |
+
+**Named:**
+
+| Name | Default | Description |
+|:-----|:--------|:------------|
+| `Store` | environment variable, then user folder | Package store folder |
+
+**Toggles:**
+- check depth: `/quick` (default) or `/verify`
+
+Each version is listed with package identifier, version (the default version is marked `*`: the highest version without pre-release suffix), evidence level, number of satellites, installation time and state:
+
+| State | Meaning |
+|:------|:--------|
+| `Ok` | Manifest and installation record are readable and the content hash matches |
+| `Incomplete` | The version folder has no installation record |
+| `Unreadable` | The manifest cannot be read |
+| `Damaged` | The content hash does not match, or (with `/verify`) a file differs |
+
+Without `/verify` only manifests and installation records are read. With `/verify` every installed file, evidence documents included, is compared with the manifest and the snapshot, and unlisted files and links are reported; the first difference is shown per version. With `/verify` the exit code is `6` if a version is not `Ok`.
+
+**Examples:**
+```cmd
+LexPackages
+LexPackages Example.Regulation.XX.Lex /verify
+LexPackages Store:C:\PayrollEngine\packages
+```
+
+#### LexUninstall
+Remove installed versions of a lex package from the package store. Each version is moved out of the store and then deleted. A package or version that is not installed is exit code `6`.
+
+| # | Argument | Description |
+|---|:---------|:------------|
+| 1 | `PackageId` | Package identifier |
+| 2 | `Version` | Version to remove (default: all versions) |
+
+**Named:**
+
+| Name | Default | Description |
+|:-----|:--------|:------------|
+| `Store` | environment variable, then user folder | Package store folder |
+
+**Examples:**
+```cmd
+LexUninstall Example.Regulation.XX.Lex
+LexUninstall Example.Regulation.XX.Lex 2026.1
 ```
 
 ---
