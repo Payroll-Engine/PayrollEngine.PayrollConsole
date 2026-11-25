@@ -551,11 +551,26 @@ dotnet run -- Help
 dotnet publish -c Release -r win-x64 --self-contained
 ```
 
-Environment variable used during build:
+Environment variables used during build:
 
 | Variable | Description |
 |:--|:--|
 | `PayrollEnginePackageDir` | Output directory for the NuGet package (optional) |
+| `PayrollEngineConsoleDir` | Console folder to deploy into on `dotnet pack` (optional) |
+
+### Deploy
+
+`dotnet pack` of the console project deploys the console into the folder `PayrollEngineConsoleDir` (MSBuild property or environment variable; the property wins). Without it a pack deploys nothing. The console project itself is not packable: `pack` is only the hook for the MSBuild target `DeployConsole`; no `.nupkg` is produced.
+
+```shell
+# Windows: argument or environment variable PayrollEngineConsoleDir
+Pack.cmd C:\PayrollEngine\Console
+
+# Linux / macOS
+./Pack.sh /opt/payrollengine/console
+```
+
+The console is published into an intermediate folder and copied from there: the `extensions` folder and an existing `appsettings.json` of the target stay, assemblies of an earlier version in the console folder are deleted. Stop a running console of that folder first: it locks the assemblies. Check the installed extensions afterwards with `Extensions`.
 
 ---
 

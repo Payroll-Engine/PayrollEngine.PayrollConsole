@@ -7,6 +7,7 @@
 		<UserSecretsId>Console</UserSecretsId>
 		<SatelliteResourceLanguages>en</SatelliteResourceLanguages>
 		<Description>Payroll Engine Payroll Console</Description>
+		<IsPackable>false</IsPackable>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -70,5 +71,38 @@
 			<TargetPath>register-pecmd.sh</TargetPath>
 		</Content>
 	</ItemGroup>
+
+	<!--
+		Deploys the console into a folder on pack: dotnet pack PayrollConsole -c Release
+		The target folder comes from the property or the environment variable PayrollEngineConsoleDir (like
+		PayrollEnginePackageDir); without it a pack deploys nothing. The target builds first (a non-packable project skips the build
+		of dotnet pack). The hook is Pack, not Build: with the variable set, every IDE and test build would deploy and fail while
+		a console of that folder runs. Stop a running console of that folder first: it locks the assemblies.
+
+		The console is published into an intermediate folder and copied from there, so the extensions folder and an existing
+		appsettings.json of the target stay. Assemblies of an earlier version in the console folder itself are deleted after
+		the copy. Check the installed extensions afterwards with the console command Extensions.
+	-->
+	<Target Name="DeployConsole" AfterTargets="Pack" DependsOnTargets="Build" Condition="'$(PayrollEngineConsoleDir)' != ''">
+		<PropertyGroup>
+			<ConsoleDir>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(PayrollEngineConsoleDir)'))))</ConsoleDir>
+			<ConsolePublishDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'deploy'))</ConsolePublishDir>
+		</PropertyGroup>
+
+		<RemoveDir Directories="$(ConsolePublishDir)" />
+		<MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish" Properties="NoBuild=true;PublishDir=$(ConsolePublishDir)" />
+
+		<ItemGroup>
+			<PublishedFile Include="$(ConsolePublishDir)**\*" />
+			<PublishedFile Remove="$(ConsolePublishDir)appsettings.json" Condition="Exists('$(ConsoleDir)appsettings.json')" />
+			<StaleFile Include="$(ConsoleDir)*.dll;$(ConsoleDir)*.deps.json" />
+			<StaleFile Remove="@(PublishedFile->'$(ConsoleDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+		</ItemGroup>
+
+		<!-- copy first: a locked assembly stops the build before anything is deleted -->
+		<Copy SourceFiles="@(PublishedFile)" DestinationFiles="@(PublishedFile->'$(ConsoleDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+		<Delete Files="@(StaleFile)" />
+		<Message Importance="high" Text="Deployed PayrollConsole $(Version) to $(ConsoleDir)" />
+	</Target>
 
 </Project>
