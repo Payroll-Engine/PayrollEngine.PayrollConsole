@@ -72,8 +72,7 @@ internal sealed class LexInstallCommand : CommandBase<LexInstallParameters>
             string packageFile;
             if (isUrl)
             {
-                downloadFolder = Path.Combine(Path.GetTempPath(), "pecmd-" + Guid.NewGuid().ToString("N"));
-                Directory.CreateDirectory(downloadFolder);
+                downloadFolder = PackageCommandSupport.CreateDownloadFolder();
                 packageFile = await new PackageDownloader(DownloadHandler).DownloadAsync(parameters.Source,
                     EnvironmentVariable(PackageStoreLocation.TokenVariable), downloadFolder,
                     PackageLimits.Lex.MaxPackageBytes);
@@ -134,13 +133,12 @@ internal sealed class LexInstallCommand : CommandBase<LexInstallParameters>
         console.DisplayTextLine(Line("Satellites", string.Join(", ", manifest.Satellites.Select(x => x.Name))));
         console.DisplayTextLine(Line("Content hash", manifest.ContentHash));
         console.DisplayTextLine(Line("Store", store.Root));
-        foreach (var warning in result.Warnings)
+        var outcome = PackageCommandSupport.ResultText(result.Outcome, result.ExpectedOutcome, result.Warnings,
+            out var otherWarnings);
+        foreach (var warning in otherWarnings)
         {
             console.DisplayInfoLine(Line("Warning", warning));
         }
-        var outcome = result.Outcome == PackageInstallOutcome.DryRun
-            ? $"{result.ExpectedOutcome} (dry run, nothing installed)"
-            : result.Outcome.ToString();
         console.DisplaySuccessLine(Line("Result", outcome));
     }
 
@@ -239,6 +237,8 @@ internal sealed class LexInstallCommand : CommandBase<LexInstallParameters>
         console.DisplayTitleLine("- LexInstall");
         console.DisplayTextLine("      Install a lex package (.lexpkg) into the local package store.");
         console.DisplayTextLine("      The package is checked completely before it becomes visible; the same version with other content is rejected.");
+        console.DisplayTextLine("      An installed version whose files differ from the package is replaced (result Repaired).");
+        console.DisplayTextLine("      Unknown switches and arguments, and surplus positional arguments, are rejected with exit code 5.");
         console.DisplayTextLine("      An https download sends the bearer token of the environment variable PAYROLL_ENGINE_PACKAGE_TOKEN, if set.");
         console.DisplayTextLine("      Store folder: argument Store:, else environment variable PAYROLL_ENGINE_PACKAGE_STORE, else the folder of the current user.");
         console.DisplayTextLine("      Exit code 6 if the package is invalid or the version exists with other content.");

@@ -120,7 +120,8 @@ public static class ConsoleLog
             "minute" => "yyyyMMddHHmm",
             _ => "yyyyMMdd"
         };
-        var full = Path.GetFullPath(path);
+        // environment variables (%NAME%) are resolved as the logger does; unknown names remain as written
+        var full = Path.GetFullPath(Environment.ExpandEnvironmentVariables(path));
         var directory = Path.GetDirectoryName(full)!;
         var stamp = format.Length == 0 ? string.Empty : time.ToString(format, CultureInfo.InvariantCulture);
         var name = Path.GetFileNameWithoutExtension(full) + stamp + Path.GetExtension(full);

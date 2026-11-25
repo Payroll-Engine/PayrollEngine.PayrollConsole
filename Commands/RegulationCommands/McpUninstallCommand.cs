@@ -103,6 +103,7 @@ internal sealed class McpUninstallCommand : CommandBase<McpUninstallParameters>
     {
         console.DisplayTitleLine("- McpUninstall");
         console.DisplayTextLine("      Remove installed server package versions from the local package store.");
+        console.DisplayTextLine("      Unknown switches and arguments, and surplus positional arguments, are rejected with exit code 5.");
         console.DisplayTextLine("      Without a version all versions of the package are removed.");
         console.DisplayTextLine("      A client entry that points to a removed version no longer starts.");
         console.DisplayTextLine("      Exit code 6 if the package or version is not installed; a version in use (running server) stays and is exit code -1.");

@@ -100,7 +100,7 @@ public class LexDiffCommandTests
     [Theory]
     [InlineData("Expected", new string[0])]
     [InlineData("Expected", new[] { "Example.Regulation.XX.Lex" })]
-    [InlineData("Expected", new[] { "Example.Regulation.XX.Lex", "2026.1", "2026.2", "2026.3" })]
+    [InlineData("Unexpected argument '2026.3'", new[] { "Example.Regulation.XX.Lex", "2026.1", "2026.2", "2026.3" })]
     [InlineData("Store applies", new[] { "a.lexpkg", "b.lexpkg", "Store:C:\\store" })]
     public void Parameters_AreValidated(string expected, string[] arguments) =>
         Assert.StartsWith(expected, LexDiffParameters.ParserFrom(Parser(arguments)).Problem());
@@ -315,13 +315,21 @@ public class LexDiffCommandTests
     [Theory]
     [InlineData]
     [InlineData("Example.Regulation.XX.Lex")]
-    [InlineData("Example.Regulation.XX.Lex", "2026.1", "2026.2", "2026.3")]
     public async Task Diff_WrongNumberOfArguments_IsInvalidOptions(params string[] arguments)
     {
         var (exitCode, output) = await Diff(arguments);
 
         Assert.Equal((int)ProgramExitCode.InvalidOptions, exitCode);
         Assert.Contains("Expected", output);
+    }
+
+    [Fact]
+    public async Task Diff_SurplusArgument_IsInvalidOptions()
+    {
+        var (exitCode, output) = await Diff(Id, "2026.1", "2026.2", "2026.3");
+
+        Assert.Equal((int)ProgramExitCode.InvalidOptions, exitCode);
+        Assert.Contains("Unexpected argument '2026.3'.", output);
     }
 
     [Fact]

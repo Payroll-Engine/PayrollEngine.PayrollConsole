@@ -113,6 +113,32 @@ public class ConsoleLogTests : IDisposable
     }
 
     [Fact]
+    public void LogFile_ResolvesEnvironmentVariables()
+    {
+        const string variable = "PE_CONSOLE_LOG_TEST_FOLDER";
+        Environment.SetEnvironmentVariable(variable, root);
+        try
+        {
+            var file = ConsoleLog.LogFile("%" + variable + "%" + Path.DirectorySeparatorChar + "log-.log", "Day",
+                new DateTime(2026, 11, 24, 9, 30, 0));
+            Assert.Equal(Path.Combine(root, "log-20261124.log"), file);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(variable, null);
+        }
+    }
+
+    [Fact]
+    public void LogFile_KeepsAnUnknownVariableAsWritten()
+    {
+        var file = ConsoleLog.LogFile("%PE_CONSOLE_LOG_UNKNOWN%" + Path.DirectorySeparatorChar + "log-.log", "Day",
+            new DateTime(2026, 11, 24, 9, 30, 0));
+        Assert.Contains("%PE_CONSOLE_LOG_UNKNOWN%", file);
+        Assert.EndsWith("log-20261124.log", file);
+    }
+
+    [Fact]
     public void ShippedAppSettings_HaveNoLogPath()
     {
         var configuration = new ConfigurationBuilder().AddJsonFile(AppSettingsPath(), optional: false).Build();

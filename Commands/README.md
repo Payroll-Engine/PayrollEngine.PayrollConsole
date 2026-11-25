@@ -789,9 +789,11 @@ The folder must be a fully qualified local path. Relative paths, network paths (
 |---:|:--------|
 | `0` | Success; also: already installed with the same content, empty store, a comparison with differences |
 | `3` | Download failed (status, time limit, size) |
-| `5` | Missing or invalid argument, store folder not permitted, download URL not `https` |
+| `5` | Missing or invalid argument, unknown switch or argument, surplus positional argument, store folder not permitted, download URL not `https` |
 | `6` | Declaration or package invalid, hash mismatch, same version with other content, package or version not installed, `LexPackages /verify` with a finding, ambiguous file mask, `LexDiff` with a missing or invalid version or file or an unknown satellite |
 | `-1` | Unexpected error (I/O, store locked by another process, version in use) |
+
+The package commands reject unknown arguments: an unknown switch (`/stroe`), a misspelled named argument (`Stroe:x`) and a surplus positional argument end with exit code `5` and name the argument, before the store is opened. The global switches of the console (such as `/wait`) are allowed.
 
 Every output line is a label (17 characters wide) followed by the value. No command prints a token or the query of a URL.
 
@@ -857,10 +859,11 @@ Install a lex package into the package store. The package is read and checked co
 | Version not installed | `Installed` | `0` |
 | Same version, same content, same evidence level | `AlreadyInstalled` (nothing changes) | `0` |
 | Same version, same content, other evidence level | `Replaced` | `0` |
+| Same version, same content, installed files differ from the package (changed, missing or additional file) | `Repaired`: the version is replaced; the result line names the first difference, `Repaired (<difference>)` | `0` |
 | Same version, other content | rejected | `6` |
 | Hash, size, path or limit violation | rejected | `6` |
 
-**Download.** Only `https://` URLs are accepted; `http://` is rejected (exit code `5`). If the environment variable `PAYROLL_ENGINE_PACKAGE_TOKEN` is set, its value is sent as `Authorization: Bearer <value>` to the host of the given URL only. Redirects are followed only to `https`, and the header is not sent to another host. The token is never an argument. The file is downloaded into a temporary folder and deleted after the run; the size limit applies to the download and the time limit is 10 minutes. The installation record stores the file name and `download` as source, never the URL.
+**Download.** Only `https://` URLs are accepted; `http://` is rejected (exit code `5`). If the environment variable `PAYROLL_ENGINE_PACKAGE_TOKEN` is set, its value is sent as `Authorization: Bearer <value>` to the host of the given URL only. Redirects are followed only to `https`, and the header is not sent to another host. The token is never an argument. The file is downloaded into a temporary folder (on Linux and macOS accessible to the current user only) and deleted after the run; the size limit applies to the download and the time limit is 10 minutes. The installation record stores the file name and `download` as source, never the URL.
 
 A failed installation names the cause in one line and the path of the [console log](../README.md#application-logs).
 
@@ -1349,6 +1352,7 @@ Install a server package into the package store. The package is read and checked
 |:----------|:-------|----------:|
 | Version not installed | `Installed` | `0` |
 | Same version, same content | `AlreadyInstalled` (nothing changes) | `0` |
+| Same version, same content, installed files differ from the package (changed, missing or additional file) | `Repaired`: the version is replaced; the result line names the first difference, `Repaired (<difference>)` | `0` |
 | Same version, other content | rejected | `6` |
 | Hash, size, path or limit violation, profile with credentials | rejected | `6` |
 | Platform of the package differs from this machine | rejected: `Package platform linux-x64 does not match this machine (win-x64).` | `6` |

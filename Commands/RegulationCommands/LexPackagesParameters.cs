@@ -27,10 +27,15 @@ public class LexPackagesParameters : ICommandParameters
     public Type[] Toggles => [typeof(LexPackagesVerifyMode)];
 
     /// <summary>
+    /// The first problem of the argument list (unknown switch or argument, too many positional arguments)
+    /// </summary>
+    public string ArgumentProblem { get; private init; }
+
+    /// <summary>
     /// The first problem of the arguments, null when valid (reported with exit code 5)
     /// </summary>
     public string Problem() =>
-        Store != null && string.IsNullOrWhiteSpace(Store) ? "Invalid Store: the folder is empty" : null;
+        ArgumentProblem ?? (Store != null && string.IsNullOrWhiteSpace(Store) ? "Invalid Store: the folder is empty" : null);
 
     /// <inheritdoc />
     public string Test() => null;
@@ -43,6 +48,8 @@ public class LexPackagesParameters : ICommandParameters
         var positionals = LexArguments.Positionals(parser, nameof(Store));
         return new()
         {
+            ArgumentProblem = LexArguments.Problem(parser, [nameof(Store)],
+                [typeof(LexPackagesVerifyMode)], 1),
             PackageId = positionals.Count > 0 ? positionals[0] : null,
             Store = parser.GetByName(nameof(Store)),
             VerifyMode = parser.GetEnumToggle(LexPackagesVerifyMode.Quick)

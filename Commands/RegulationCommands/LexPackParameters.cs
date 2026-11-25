@@ -49,10 +49,19 @@ public class LexPackParameters : ICommandParameters
     ];
 
     /// <summary>
+    /// The first problem of the argument list (unknown switch or argument, too many positional arguments)
+    /// </summary>
+    public string ArgumentProblem { get; private init; }
+
+    /// <summary>
     /// The first problem of the arguments, null when valid (reported with exit code 5)
     /// </summary>
     public string Problem()
     {
+        if (ArgumentProblem != null)
+        {
+            return ArgumentProblem;
+        }
         if (SchemaMode == LexSchemaMode.Schema)
         {
             return null;
@@ -83,6 +92,8 @@ public class LexPackParameters : ICommandParameters
         var positionals = LexArguments.Positionals(parser, nameof(Output), nameof(Evidence));
         return new()
         {
+            ArgumentProblem = LexArguments.Problem(parser, [nameof(Output), nameof(Evidence)],
+                [typeof(LexPackageRunMode), typeof(LexSchemaMode)], 1),
             Declaration = positionals.Count > 0 ? positionals[0] : null,
             Output = parser.GetByName(nameof(Output)),
             Evidence = parser.GetByName(nameof(Evidence)),

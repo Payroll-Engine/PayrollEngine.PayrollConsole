@@ -152,6 +152,7 @@ internal sealed class LexPackagesCommand : CommandBase<LexPackagesParameters>
     {
         console.DisplayTitleLine("- LexPackages");
         console.DisplayTextLine("      List the installed lex packages with version, evidence level, satellites and state.");
+        console.DisplayTextLine("      Unknown switches and arguments, and surplus positional arguments, are rejected with exit code 5.");
         console.DisplayTextLine("      The default version (*) is the highest version without pre-release suffix.");
         console.DisplayTextLine("      States: Ok, Incomplete (no installation record), Unreadable (manifest), Damaged (content differs).");
         console.DisplayTextLine("      Without /verify the content hash of the manifest is checked; with /verify every installed file");

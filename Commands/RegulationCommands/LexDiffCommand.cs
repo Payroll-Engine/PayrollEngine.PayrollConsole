@@ -247,6 +247,7 @@ internal sealed class LexDiffCommand : CommandBase<LexDiffParameters>
     {
         console.DisplayTitleLine("- LexDiff");
         console.DisplayTextLine("      Compare two versions of a lex package: satellites, entries, sources and lookup index.");
+        console.DisplayTextLine("      Unknown switches and arguments, and surplus positional arguments, are rejected with exit code 5.");
         console.DisplayTextLine("      Two forms: a package identifier with two installed versions, or two package files");
         console.DisplayTextLine("      (checked like LexInstall /dryrun, nothing is installed). Evidence documents are not compared.");
         console.DisplayTextLine("      Differences are no error (exit code 0). Exit code 6 if a version or file is missing or invalid.");

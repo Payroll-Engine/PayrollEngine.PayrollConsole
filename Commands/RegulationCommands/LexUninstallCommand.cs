@@ -102,6 +102,7 @@ internal sealed class LexUninstallCommand : CommandBase<LexUninstallParameters>
     {
         console.DisplayTitleLine("- LexUninstall");
         console.DisplayTextLine("      Remove installed lex package versions from the local package store.");
+        console.DisplayTextLine("      Unknown switches and arguments, and surplus positional arguments, are rejected with exit code 5.");
         console.DisplayTextLine("      Without a version all versions of the package are removed.");
         console.DisplayTextLine("      Exit code 6 if the package or version is not installed.");
         console.DisplayTextLine("      Arguments:");

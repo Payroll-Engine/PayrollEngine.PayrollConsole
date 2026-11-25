@@ -2808,6 +2808,17 @@
             Whether the argument is a toggle such as <c>/dryrun</c> and not a file path
             </summary>
         </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexArguments.Problem(PayrollEngine.Client.Command.CommandLineParser,System.String[],System.Type[],System.Int32)">
+            <summary>
+            The first problem of the argument list, null when valid: an unknown toggle, an unknown named argument
+            (a misspelled name would otherwise be ignored) or more positional arguments than the command takes.
+            The global toggles of the console are always allowed.
+            </summary>
+            <param name="parser">The command line</param>
+            <param name="namedArguments">The named arguments of the command</param>
+            <param name="toggleTypes">The toggle enums of the command</param>
+            <param name="maxPositionals">The highest number of positional arguments</param>
+        </member>
         <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexAttestCommand">
             <summary>
             Records the manual verification of lex entries (verifiedBy, verifiedOn, evidence)
@@ -3174,6 +3185,11 @@
         <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.Toggles">
             <inheritdoc />
         </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.ArgumentProblem">
+            <summary>
+            The first problem of the argument list (unknown switch or argument, too many positional arguments)
+            </summary>
+        </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexDiffParameters.Problem">
             <summary>
             The first problem of the arguments, null when valid (reported with exit code 5)
@@ -3313,6 +3329,11 @@
         <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallParameters.Toggles">
             <inheritdoc />
         </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallParameters.ArgumentProblem">
+            <summary>
+            The first problem of the argument list (unknown switch or argument, too many positional arguments)
+            </summary>
+        </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexInstallParameters.Problem">
             <summary>
             The first problem of the arguments, null when valid (reported with exit code 5)
@@ -3401,6 +3422,11 @@
         <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesParameters.Toggles">
             <inheritdoc />
         </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesParameters.ArgumentProblem">
+            <summary>
+            The first problem of the argument list (unknown switch or argument, too many positional arguments)
+            </summary>
+        </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackagesParameters.Problem">
             <summary>
             The first problem of the arguments, null when valid (reported with exit code 5)
@@ -3484,6 +3510,11 @@
         </member>
         <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.Toggles">
             <inheritdoc />
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.ArgumentProblem">
+            <summary>
+            The first problem of the argument list (unknown switch or argument, too many positional arguments)
+            </summary>
         </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexPackParameters.Problem">
             <summary>
@@ -3731,6 +3762,11 @@
         </member>
         <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallParameters.Toggles">
             <inheritdoc />
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallParameters.ArgumentProblem">
+            <summary>
+            The first problem of the argument list (unknown switch or argument, too many positional arguments)
+            </summary>
         </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.LexUninstallParameters.Problem">
             <summary>
@@ -4097,6 +4133,11 @@
         <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.Toggles">
             <inheritdoc />
         </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.ArgumentProblem">
+            <summary>
+            The first problem of the argument list (unknown switch or argument, too many positional arguments)
+            </summary>
+        </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpConfigParameters.Problem">
             <summary>
             The first problem of the arguments, null when valid (reported with exit code 5)
@@ -4125,16 +4166,6 @@
         </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.Execute(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters)">
             <inheritdoc />
-        </member>
-        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.InstalledSnapshot">
-            <summary>
-            The installed versions before the installation: tells the expected result of a dry run
-            </summary>
-        </member>
-        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.ReadManifest(System.String)">
-            <summary>
-            The manifest of a package file that the library has already checked
-            </summary>
         </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallCommand.Fail(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.ProgramExitCode,System.String)">
             <summary>
@@ -4182,6 +4213,11 @@
         </member>
         <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters.Toggles">
             <inheritdoc />
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters.ArgumentProblem">
+            <summary>
+            The first problem of the argument list (unknown switch or argument, too many positional arguments)
+            </summary>
         </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpInstallParameters.Problem">
             <summary>
@@ -4240,6 +4276,11 @@
         <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersParameters.Toggles">
             <inheritdoc />
         </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersParameters.ArgumentProblem">
+            <summary>
+            The first problem of the argument list (unknown switch or argument, too many positional arguments)
+            </summary>
+        </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpServersParameters.Problem">
             <summary>
             The first problem of the arguments, null when valid (reported with exit code 5)
@@ -4297,6 +4338,11 @@
         <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters.Toggles">
             <inheritdoc />
         </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters.ArgumentProblem">
+            <summary>
+            The first problem of the argument list (unknown switch or argument, too many positional arguments)
+            </summary>
+        </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters.Problem">
             <summary>
             The first problem of the arguments, null when valid (reported with exit code 5)
@@ -4308,6 +4354,24 @@
         <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.McpUninstallParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
             <summary>
             Parse command parameters
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageCommandSupport">
+            <summary>
+            Shared parts of the package installation commands
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageCommandSupport.CreateDownloadFolder">
+            <summary>
+            Create the temporary folder of a download. On Linux and macOS only the current user can enter it (mode 700),
+            so no other user can replace the package between download and installation.
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageCommandSupport.ResultText(PayrollEngine.Lex.Packaging.PackageInstallOutcome,System.Nullable{PayrollEngine.Lex.Packaging.PackageInstallOutcome},System.Collections.Generic.IReadOnlyList{System.String},System.Collections.Generic.IReadOnlyList{System.String}@)">
+            <summary>
+            The text of the result line and the warnings that remain to be shown. A dry run names the expected outcome.
+            For <see cref="F:PayrollEngine.Lex.Packaging.PackageInstallOutcome.Repaired"/> the first warning is the first difference of the installed
+            files; it becomes part of the result line.
             </summary>
         </member>
         <member name="T:PayrollEngine.PayrollConsole.Commands.RegulationCommands.PackageDownloadException">

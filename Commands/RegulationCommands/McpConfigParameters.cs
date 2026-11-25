@@ -48,10 +48,19 @@ public class McpConfigParameters : ICommandParameters
     public Type[] Toggles => [];
 
     /// <summary>
+    /// The first problem of the argument list (unknown switch or argument, too many positional arguments)
+    /// </summary>
+    public string ArgumentProblem { get; private init; }
+
+    /// <summary>
     /// The first problem of the arguments, null when valid (reported with exit code 5)
     /// </summary>
     public string Problem()
     {
+        if (ArgumentProblem != null)
+        {
+            return ArgumentProblem;
+        }
         if (string.IsNullOrWhiteSpace(Profile))
         {
             return "Missing profile name";
@@ -92,6 +101,8 @@ public class McpConfigParameters : ICommandParameters
             nameof(Output), nameof(Store));
         return new()
         {
+            ArgumentProblem = LexArguments.Problem(parser, [nameof(PackageId), nameof(Version), nameof(Client), nameof(Output), nameof(Store)],
+                [], 1),
             Profile = positionals.Count > 0 ? positionals[0] : null,
             PackageId = parser.GetByName(nameof(PackageId)),
             Version = parser.GetByName(nameof(Version)),

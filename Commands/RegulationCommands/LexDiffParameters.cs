@@ -57,10 +57,19 @@ public class LexDiffParameters : ICommandParameters
     public Type[] Toggles => [];
 
     /// <summary>
+    /// The first problem of the argument list (unknown switch or argument, too many positional arguments)
+    /// </summary>
+    public string ArgumentProblem { get; private init; }
+
+    /// <summary>
     /// The first problem of the arguments, null when valid (reported with exit code 5)
     /// </summary>
     public string Problem()
     {
+        if (ArgumentProblem != null)
+        {
+            return ArgumentProblem;
+        }
         if (ArgumentCount is not (2 or 3))
         {
             return "Expected <PackageId> <VersionA> <VersionB> or <FileA> <FileB>";
@@ -104,6 +113,8 @@ public class LexDiffParameters : ICommandParameters
         var files = positionals.Count == 2;
         return new()
         {
+            ArgumentProblem = LexArguments.Problem(parser, [nameof(Store), nameof(Satellite)],
+                [], 3),
             PackageId = files ? null : At(0),
             VersionA = files ? null : At(1),
             VersionB = files ? null : At(2),

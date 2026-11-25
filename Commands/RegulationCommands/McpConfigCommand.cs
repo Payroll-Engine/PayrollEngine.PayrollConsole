@@ -237,6 +237,7 @@ internal sealed class McpConfigCommand : CommandBase<McpConfigParameters>
     {
         console.DisplayTitleLine("- McpConfig");
         console.DisplayTextLine("      Write the entry of an installed server package for the configuration of an MCP client.");
+        console.DisplayTextLine("      Unknown switches and arguments, and surplus positional arguments, are rejected with exit code 5.");
         console.DisplayTextLine("      Every file of the version is checked first; with a finding no entry is written (exit code 6).");
         console.DisplayTextLine("      The entry holds the absolute program path and the environment of the profile. A secret of the profile");
         console.DisplayTextLine("      is a placeholder: the command never writes an API key or another secret and changes no client configuration.");

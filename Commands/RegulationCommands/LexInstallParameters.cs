@@ -27,10 +27,19 @@ public class LexInstallParameters : ICommandParameters
     public Type[] Toggles => [typeof(LexPackageRunMode)];
 
     /// <summary>
+    /// The first problem of the argument list (unknown switch or argument, too many positional arguments)
+    /// </summary>
+    public string ArgumentProblem { get; private init; }
+
+    /// <summary>
     /// The first problem of the arguments, null when valid (reported with exit code 5)
     /// </summary>
     public string Problem()
     {
+        if (ArgumentProblem != null)
+        {
+            return ArgumentProblem;
+        }
         if (string.IsNullOrWhiteSpace(Source))
         {
             return "Missing package file, file mask or https URL";
@@ -53,6 +62,8 @@ public class LexInstallParameters : ICommandParameters
         var positionals = LexArguments.Positionals(parser, nameof(Store));
         return new()
         {
+            ArgumentProblem = LexArguments.Problem(parser, [nameof(Store)],
+                [typeof(LexPackageRunMode)], 1),
             Source = positionals.Count > 0 ? positionals[0] : null,
             Store = parser.GetByName(nameof(Store)),
             RunMode = parser.GetEnumToggle(LexPackageRunMode.Execute)

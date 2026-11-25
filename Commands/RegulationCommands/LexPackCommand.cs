@@ -133,6 +133,7 @@ internal sealed class LexPackCommand : CommandBase<LexPackParameters>
     {
         console.DisplayTitleLine("- LexPack");
         console.DisplayTextLine("      Pack the frozen lex snapshots of data satellites into a lex package (.lexpkg).");
+        console.DisplayTextLine("      Unknown switches and arguments, and surplus positional arguments, are rejected with exit code 5.");
         console.DisplayTextLine("      The declaration lex-package.json lists the satellites; each needs a current snapshot.json.");
         console.DisplayTextLine("      A package file of the same name is never overwritten.");
         console.DisplayTextLine("      Exit code 6 if the declaration is rejected.");

@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -20,7 +19,6 @@ namespace PayrollEngine.PayrollConsole.Commands.RegulationCommands;
 internal sealed class McpInstallCommand : CommandBase<McpInstallParameters>
 {
     private const int LabelWidth = 17;
-    private const string ManifestFileName = "mcp-package.json";
 
     /// <summary>Environment variable reader (tests)</summary>
     internal Func<string, string> EnvironmentVariable { get; set; } = Environment.GetEnvironmentVariable;
@@ -74,8 +72,7 @@ internal sealed class McpInstallCommand : CommandBase<McpInstallParameters>
             string packageFile;
             if (isUrl)
             {
-                downloadFolder = Path.Combine(Path.GetTempPath(), "pecmd-" + Guid.NewGuid().ToString("N"));
-                Directory.CreateDirectory(downloadFolder);
+                downloadFolder = PackageCommandSupport.CreateDownloadFolder();
                 packageFile = await new PackageDownloader(DownloadHandler).DownloadAsync(parameters.Source,
                     EnvironmentVariable(PackageStoreLocation.TokenVariable), downloadFolder,
                     PackageLimits.Server.MaxPackageBytes, fallbackFileName: "package.mcppkg");
@@ -90,14 +87,12 @@ internal sealed class McpInstallCommand : CommandBase<McpInstallParameters>
             }
 
             var dryRun = parameters.RunMode == LexPackageRunMode.DryRun;
-            var before = new InstalledSnapshot(serverStore, packageFile);
-            var outcome = await serverStore.InstallAsync(packageFile, PackageStoreLocation.Tool("McpInstall"),
+            var result = await serverStore.InstallAsync(packageFile, PackageStoreLocation.Tool("McpInstall"),
                 isUrl ? "download" : "file", dryRun);
 
-            // the library accepted the package: the manifest is valid
-            var manifest = ReadManifest(packageFile);
-            DisplayResult(context.Console, serverStore, packageFile, manifest, outcome, before.ExpectedOutcome(manifest));
-            Log.Information("McpInstall {Package} {Version}: {Outcome}", manifest.PackageId, manifest.Version, outcome);
+            DisplayResult(context.Console, serverStore, packageFile, result);
+            Log.Information("McpInstall {Package} {Version}: {Outcome}", result.Manifest.PackageId,
+                result.Manifest.Version, result.Outcome);
             return (int)ProgramExitCode.Ok;
         }
         catch (PackageDownloadException exception)
@@ -127,71 +122,12 @@ internal sealed class McpInstallCommand : CommandBase<McpInstallParameters>
         }
     }
 
-    /// <summary>
-    /// The installed versions before the installation: tells the expected result of a dry run
-    /// </summary>
-    private sealed class InstalledSnapshot
-    {
-        private readonly InstalledServerPackage[] installed;
-
-        internal InstalledSnapshot(ServerPackageStore store, string packageFile)
-        {
-            // the identifier is read only for the dry run; an unreadable package is rejected by the installation
-            try
-            {
-                var manifest = ReadManifest(packageFile);
-                installed = store.List(manifest.PackageId).ToArray();
-            }
-            catch (Exception exception) when (exception is PackageFormatException or InvalidDataException or IOException)
-            {
-                installed = [];
-            }
-        }
-
-        internal PackageInstallOutcome ExpectedOutcome(ServerPackageManifest manifest)
-        {
-            var same = installed.FirstOrDefault(x =>
-                string.Equals(x.Version, manifest.Version, StringComparison.OrdinalIgnoreCase) && x.Record != null);
-            return same != null ? PackageInstallOutcome.AlreadyInstalled : PackageInstallOutcome.Installed;
-        }
-    }
-
-    /// <summary>
-    /// The manifest of a package file that the library has already checked
-    /// </summary>
-    private static ServerPackageManifest ReadManifest(string packageFile)
-    {
-        var limit = PackageLimits.Server.MaxManifestBytes;
-        using var archive = ZipFile.OpenRead(packageFile);
-        var entry = archive.GetEntry(ManifestFileName) ??
-                    throw new PackageFormatException($"Package {Path.GetFileName(packageFile)} has no {ManifestFileName}.");
-        if (entry.Length > limit)
-        {
-            throw new PackageFormatException($"{ManifestFileName} is larger than {limit} bytes.");
-        }
-        using var stream = entry.Open();
-        using var memory = new MemoryStream();
-        var buffer = new byte[81920];
-        int read;
-        while ((read = stream.Read(buffer, 0, buffer.Length)) > 0)
-        {
-            if (memory.Length + read > limit)
-            {
-                throw new PackageFormatException($"{ManifestFileName} is larger than {limit} bytes.");
-            }
-            memory.Write(buffer, 0, read);
-        }
-        return ServerPackageManifest.Parse(memory.ToArray());
-    }
-
     private static void DisplayResult(ICommandConsole console, ServerPackageStore serverStore, string packageFile,
-        ServerPackageManifest manifest, PackageInstallOutcome outcome, PackageInstallOutcome expected)
+        ServerInstallResult result)
     {
-        var installed = serverStore.List(manifest.PackageId).FirstOrDefault(x =>
-            string.Equals(x.Version, manifest.Version, StringComparison.OrdinalIgnoreCase));
-        var directory = installed?.Directory ?? Path.Combine(serverStore.Store.KindDirectory(PackageKind.McpServer),
-            manifest.PackageId, manifest.Version);
-        var program = installed?.EntryPointPath ?? Path.GetFullPath(Path.Combine(directory,
+        var manifest = result.Manifest;
+        var directory = result.Directory;
+        var program = Path.GetFullPath(Path.Combine(directory,
             manifest.EntryPoint.Replace('/', Path.DirectorySeparatorChar)));
 
         console.DisplayTextLine(Line("Source", Path.GetFileName(packageFile)));
@@ -212,11 +148,14 @@ internal sealed class McpInstallCommand : CommandBase<McpInstallParameters>
             Log.Warning("McpInstall: {Warning}", warning);
         }
 
-        var result = outcome == PackageInstallOutcome.DryRun
-            ? $"{expected} (dry run, nothing installed)"
-            : outcome.ToString();
-        console.DisplaySuccessLine(Line("Result", result));
-        if (outcome != PackageInstallOutcome.DryRun)
+        var resultText = PackageCommandSupport.ResultText(result.Outcome, result.ExpectedOutcome, result.Warnings,
+            out var otherWarnings);
+        foreach (var note in otherWarnings)
+        {
+            console.DisplayInfoLine(Line("Warning", note));
+        }
+        console.DisplaySuccessLine(Line("Result", resultText));
+        if (result.Outcome != PackageInstallOutcome.DryRun)
         {
             console.DisplayTextLine(Line("Next", $"McpConfig {manifest.Profiles[0].Name}"));
         }
@@ -285,6 +224,8 @@ internal sealed class McpInstallCommand : CommandBase<McpInstallParameters>
         console.DisplayTextLine("      Store folder: argument Store:, else environment variable PAYROLL_ENGINE_PACKAGE_STORE, else the folder of the current user.");
         console.DisplayTextLine("      Server packages contain a program: a network path or a network drive (Windows) is not permitted as store folder.");
         console.DisplayTextLine("      Exit code 6 if the package is invalid, for another platform, or the version exists with other content.");
+        console.DisplayTextLine("      An installed version whose files differ from the package is replaced (result Repaired).");
+        console.DisplayTextLine("      Unknown switches and arguments, and surplus positional arguments, are rejected with exit code 5.");
         console.DisplayTextLine("      Arguments:");
         console.DisplayTextLine("          1. package file, file mask with exactly one match, or https URL [Source]");
         console.DisplayTextLine("      Named:");
