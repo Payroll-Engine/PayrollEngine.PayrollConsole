@@ -154,9 +154,10 @@ jobs:
 
           PE_VERSION="${{ steps.params.outputs.pe_version }}"
           sed -i "s|<PayrollEngineVersion>[^<]*</PayrollEngineVersion>|<PayrollEngineVersion>${PE_VERSION}</PayrollEngineVersion>|" Directory.Build.props
-          echo "✅ PayrollEngineVersion → ${PE_VERSION}"
+          sed -i "s|<LexVersion>[^<]*</LexVersion>|<LexVersion>${PE_VERSION}</LexVersion>|" Directory.Build.props
+          echo "✅ PayrollEngineVersion, LexVersion → ${PE_VERSION}"
 
-          grep '<Version>\|<PayrollEngineVersion>' Directory.Build.props
+          grep '<Version>\|<PayrollEngineVersion>\|<LexVersion>' Directory.Build.props
 
       - name: Commit version bump
         if: steps.params.outputs.dry_run != 'true'
