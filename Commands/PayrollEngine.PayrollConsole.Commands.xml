@@ -954,6 +954,222 @@
             Registered command names
             </summary>
         </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallCommand">
+            <summary>
+            Installs an extension package (zip) into the extensions folder of the console
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallCommand.ExtensionsPath">
+            <summary>Extensions folder, default: the extensions folder of the running console (tests)</summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallCommand.LoadedPaths">
+            <summary>Extension folders loaded by the console, default: the loaded extensions of the running console (tests)</summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallCommand.Execute(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallParameters)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallCommand.Fail(PayrollEngine.Client.Command.ICommandConsole,PayrollEngine.PayrollConsole.Commands.ProgramExitCode,System.String)">
+            <summary>
+            Display the failure: cause in one line, then the log file
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallCommand.BackendCommand">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallCommand.GetParameters(PayrollEngine.Client.Command.CommandLineParser)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallCommand.ShowHelp(PayrollEngine.Client.Command.ICommandConsole)">
+            <inheritdoc />
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstaller">
+            <summary>
+            Installs and removes extensions in the extensions folder of a console.
+            An extension package is a zip file with the content of the extension folder, extension.json in the root.
+            The package is extracted into a staging folder and checked completely (manifest, console extension API,
+            file hashes) before it replaces an installed extension; a failed replacement restores the previous folder.
+            Staging, backup and removal folders start with a dot and are ignored by the <see cref="T:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionLoader"/>.
+            A folder is replaced by moving it: a console that runs keeps the assemblies it has loaded, its next start loads the
+            installed version.
+            </summary>
+            <param name="extensionsPath">Extensions folder of the console</param>
+            <param name="loadedPaths">Extension folders loaded by the running console</param>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstaller.#ctor(System.String,System.Collections.Generic.IEnumerable{System.String})">
+            <summary>
+            Installs and removes extensions in the extensions folder of a console.
+            An extension package is a zip file with the content of the extension folder, extension.json in the root.
+            The package is extracted into a staging folder and checked completely (manifest, console extension API,
+            file hashes) before it replaces an installed extension; a failed replacement restores the previous folder.
+            Staging, backup and removal folders start with a dot and are ignored by the <see cref="T:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionLoader"/>.
+            A folder is replaced by moving it: a console that runs keeps the assemblies it has loaded, its next start loads the
+            installed version.
+            </summary>
+            <param name="extensionsPath">Extensions folder of the console</param>
+            <param name="loadedPaths">Extension folders loaded by the running console</param>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstaller.MaxPackageBytes">
+            <summary>
+            Highest total size of the extracted package
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstaller.MaxPackageEntries">
+            <summary>
+            Highest number of package entries
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstaller.Install(System.String,PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallMode,System.Boolean)">
+            <summary>
+            Install an extension package
+            </summary>
+            <param name="packageFile">Package file</param>
+            <param name="mode">Install mode</param>
+            <param name="dryRun">Check the package only, install nothing</param>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstaller.Uninstall(System.String,System.String@)">
+            <summary>
+            Remove an installed extension
+            </summary>
+            <param name="name">Extension name</param>
+            <param name="version">Version of the removed extension, null when unknown</param>
+            <returns>The removed extension folder</returns>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstaller.IsSame(PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionManifest,PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionManifest,System.String)">
+            <summary>
+            The same version with the same files is installed and intact
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstaller.DeleteRemovedFolders">
+            <summary>
+            Delete replaced and removed extensions of earlier runs. A console that still runs keeps
+            the assemblies of such a folder open; the folder stays until a later run.
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallException">
+            <summary>
+            Extension installation failure with the program exit code of the command
+            </summary>
+            <param name="message">Failure message</param>
+            <param name="exitCode">Program exit code</param>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallException.#ctor(System.String,PayrollEngine.PayrollConsole.Commands.ProgramExitCode)">
+            <summary>
+            Extension installation failure with the program exit code of the command
+            </summary>
+            <param name="message">Failure message</param>
+            <param name="exitCode">Program exit code</param>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallException.ExitCode">
+            <summary>
+            Program exit code
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallMode">
+            <summary>
+            Extension install mode
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallMode.New">
+            <summary>
+            Fail if another version or other content of the extension is installed (default)
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallMode.Overwrite">
+            <summary>
+            Replace an installed extension
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallOutcome">
+            <summary>
+            Outcome of an extension installation
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallOutcome.Installed">
+            <summary>
+            The extension was not installed before
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallOutcome.Replaced">
+            <summary>
+            An installed extension was replaced
+            </summary>
+        </member>
+        <member name="F:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallOutcome.AlreadyInstalled">
+            <summary>
+            The same version with the same files is installed, nothing changed
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallParameters">
+            <summary>
+            ExtensionInstall command parameters
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallParameters.Source">
+            <summary>
+            Extension package file or file mask with exactly one match
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallParameters.InstallMode">
+            <summary>
+            Install mode (default: New)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallParameters.RunMode">
+            <summary>
+            Dry-run mode: check the package, install nothing (default: Execute)
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallParameters.Toggles">
+            <inheritdoc />
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallParameters.ArgumentProblem">
+            <summary>
+            The first problem of the argument list (unknown switch or argument, too many positional arguments)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallParameters.Problem">
+            <summary>
+            The first problem of the arguments, null when valid (reported with exit code 5)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallParameters.Test">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
+            <summary>
+            Parse command parameters
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallResult">
+            <summary>
+            Result of an extension installation
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallResult.Manifest">
+            <summary>
+            Manifest of the package
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallResult.Directory">
+            <summary>
+            Extension folder
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallResult.PreviousVersion">
+            <summary>
+            Version of the replaced extension, null without a previous installation
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallResult.Outcome">
+            <summary>
+            Installation outcome
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionInstallResult.DryRun">
+            <summary>
+            Checked only, nothing installed
+            </summary>
+        </member>
         <member name="T:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionLoadContext">
             <summary>
             Isolated load context of an extension. Dependencies are resolved from the extension folder,
@@ -993,6 +1209,12 @@
         <member name="F:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionLoader.ExtensionsFolderName">
             <summary>
             Extensions folder name, located in the application folder
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionLoader.MaintenanceCommands">
+            <summary>
+            Commands that change the extensions folder. The console does not load the extensions for them:
+            a loaded extension locks its assemblies.
             </summary>
         </member>
         <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionLoader.Load(System.String)">
@@ -1242,6 +1464,60 @@
         <member name="F:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionStatus.Rejected">
             <summary>
             Extension rejected, no command registered
+            </summary>
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallCommand">
+            <summary>
+            Removes an extension from the extensions folder of the console
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallCommand.ExtensionsPath">
+            <summary>Extensions folder, default: the extensions folder of the running console (tests)</summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallCommand.LoadedPaths">
+            <summary>Extension folders loaded by the console, default: the loaded extensions of the running console (tests)</summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallCommand.Execute(PayrollEngine.Client.Command.CommandContext,PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallParameters)">
+            <inheritdoc />
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallCommand.BackendCommand">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallCommand.GetParameters(PayrollEngine.Client.Command.CommandLineParser)">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallCommand.ShowHelp(PayrollEngine.Client.Command.ICommandConsole)">
+            <inheritdoc />
+        </member>
+        <member name="T:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallParameters">
+            <summary>
+            ExtensionUninstall command parameters
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallParameters.Name">
+            <summary>
+            Extension name
+            </summary>
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallParameters.Toggles">
+            <inheritdoc />
+        </member>
+        <member name="P:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallParameters.ArgumentProblem">
+            <summary>
+            The first problem of the argument list (unknown switch or argument, too many positional arguments)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallParameters.Problem">
+            <summary>
+            The first problem of the arguments, null when valid (reported with exit code 5)
+            </summary>
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallParameters.Test">
+            <inheritdoc />
+        </member>
+        <member name="M:PayrollEngine.PayrollConsole.Commands.ExtensionCommands.ExtensionUninstallParameters.ParserFrom(PayrollEngine.Client.Command.CommandLineParser)">
+            <summary>
+            Parse command parameters
             </summary>
         </member>
         <member name="T:PayrollEngine.PayrollConsole.Commands.HelpCommand">

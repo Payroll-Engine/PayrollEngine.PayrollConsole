@@ -31,6 +31,14 @@ internal static class CommandProvider
         }
         var extensionsPath = Path.Combine(info.DirectoryName, ExtensionLoader.ExtensionsFolderName);
 
+        // extension maintenance: no extension is loaded and locked
+        var command = CommandLineParser.NewFromEnvironment().Get(1);
+        if (command != null && ExtensionLoader.MaintenanceCommands.Contains(command))
+        {
+            ExtensionCatalog.Set(extensionsPath, []);
+            return;
+        }
+
         // extensions
         var extensions = new ExtensionLoader(commandManager, logger).Load(extensionsPath);
         ExtensionCatalog.Set(extensionsPath, extensions);

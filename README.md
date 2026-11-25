@@ -374,10 +374,29 @@ The manifest is created or updated with the `ExtensionManifest` command, which c
 ```cmd
 PayrollConsole ExtensionManifest bin\Release\net10.0 Name:MyExtension
 ```
-Values of an existing manifest (version, description, assemblies) are kept unless overridden. Run the command after each build, then copy the folder to `extensions/MyExtension/`.
+Values of an existing manifest (version, description, assemblies) are kept unless overridden. Run the command after each build, then copy the folder to `extensions/MyExtension/` or distribute it as an extension package.
+
+### Extension Package
+An extension package distributes an extension without its sources: a zip file with the content of the extension folder, `extension.json` in its root:
+```
+MyExtension.1.0.0.zip
+  extension.json
+  MyExtension.dll
+  MyExtension.deps.json
+  SomeDependency.dll
+```
+
+Create the manifest first, then zip the content of the folder (not the folder itself). The package is installed with `ExtensionInstall`:
+```cmd
+PayrollConsole ExtensionInstall MyExtension.1.0.0.zip
+PayrollConsole ExtensionInstall MyExtension.1.1.0.zip /overwrite
+PayrollConsole ExtensionUninstall MyExtension
+```
+
+The installation extracts the package into a staging folder and checks it completely before the extension becomes visible: the manifest, the console extension API, every file hash, undeclared files and paths outside of the folder. An installed extension is replaced only with `/overwrite`, and a failed replacement restores it. A running console keeps the version it has loaded; its next start loads the installed version. For `ExtensionInstall` and `ExtensionUninstall` the console loads no extension, so no extension assembly is locked; within a command file the console has loaded the extensions, and replacing or removing a loaded extension is rejected.
 
 ### Loading
-At startup, the console loads the extensions in alphabetical order of their folder names. Per extension:
+At startup, the console loads the extensions in alphabetical order of their folder names. Folders starting with a dot (staging and backup folders of the installation) are ignored. Per extension:
 1. Read and validate the manifest.
 2. Check `requiresConsole` against the console extension API version: the major version must be equal and the minor version must not be higher than the console's. The `Extensions` command shows the current API version.
 3. Verify the hashes of all files listed in `files`, and reject undeclared files.
@@ -398,6 +417,8 @@ Rules:
 |:--|:--|
 | `Extensions` | List the extensions with version, path, status (loaded or rejected with reason) and commands |
 | `ExtensionManifest` | Create or update the manifest of an extension folder |
+| `ExtensionInstall` | Install an extension package (zip) into the `extensions` folder |
+| `ExtensionUninstall` | Remove an extension from the `extensions` folder |
 | `Help` | Shows the source of extension commands; `Help MyCommand` shows the source of any command (core or extension) |
 
 Common rejection reasons:
@@ -415,7 +436,7 @@ Common rejection reasons:
 ### Developing an Extension
 1. Develop the extension library in C# (example [PayrollEngine.Client.Tutorials](https://github.com/Payroll-Engine/PayrollEngine.Client.Tutorials)).
 2. Build the library and run `ExtensionManifest` on the build output folder.
-3. Copy the folder to `extensions/MyExtension/` of the console.
+3. Copy the folder to `extensions/MyExtension/` of the console, or zip its content and install it with `PayrollConsole ExtensionInstall MyExtension.1.0.0.zip`.
 4. Check the status with `PayrollConsole Extensions`.
 5. Display the command help `PayrollConsole Help MyCommandName`.
 6. Run the command with `PayrollConsole MyCommandName`.

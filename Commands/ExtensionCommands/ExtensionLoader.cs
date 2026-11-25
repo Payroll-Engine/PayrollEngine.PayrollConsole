@@ -21,6 +21,17 @@ public sealed class ExtensionLoader(CommandManager commandManager, ILogger logge
     /// </summary>
     public const string ExtensionsFolderName = "extensions";
 
+    /// <summary>
+    /// Commands that change the extensions folder. The console does not load the extensions for them:
+    /// a loaded extension locks its assemblies.
+    /// </summary>
+    public static IReadOnlySet<string> MaintenanceCommands { get; } =
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "ExtensionInstall",
+            "ExtensionUninstall"
+        };
+
     private CommandManager CommandManager { get; } = commandManager ??
                                                      throw new ArgumentNullException(nameof(commandManager));
     private ILogger Logger { get; } = logger;
@@ -55,8 +66,9 @@ public sealed class ExtensionLoader(CommandManager commandManager, ILogger logge
             }));
         }
 
-        // extension folders
+        // extension folders; dot folders are staging and backup folders of the extension installation
         var extensionPaths = Directory.GetDirectories(extensionsPath)
+            .Where(x => !Path.GetFileName(x).StartsWith('.'))
             .Order(StringComparer.OrdinalIgnoreCase)
             .ThenBy(x => x, StringComparer.Ordinal);
         foreach (var extensionPath in extensionPaths)

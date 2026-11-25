@@ -140,6 +140,40 @@ ExtensionManifest bin\Release\net10.0 Name:MyExtension Version:1.0.0
 ExtensionManifest MyExtension Assemblies:MyExtension.dll,MyExtension.Reports.dll
 ```
 
+### ExtensionInstall
+Install an extension package into the `extensions` folder of the console. The package is a zip file with the content of the extension folder and `extension.json` in its root. The manifest, the console extension API and all file hashes are checked before the extension is installed; a failed replacement restores the previous extension. The console loads no extension for this command. Offline command.
+
+| # | Argument | Description                                         |
+|---|:---------|:----------------------------------------------------|
+| 1 | `Source` | Package file or file mask with exactly one match    |
+
+**Toggles:**
+- install mode: `/new` or `/overwrite` (default: `new`); another installed version or changed installed files need `/overwrite`
+- run mode: `/execute` or `/dryrun` (default: `execute`); a dry run checks the package and installs nothing
+
+The same version with the same files is reported as `AlreadyInstalled` (exit code 0). Exit code 5 for invalid arguments, 6 for an invalid package or another installed version without `/overwrite`, -1 if the extension folder is in use. A running console keeps the version it has loaded.
+
+**Examples:**
+```cmd
+ExtensionInstall MyExtension.1.0.0.zip
+ExtensionInstall MyExtension.*.zip /overwrite
+ExtensionInstall C:\packages\MyExtension.1.0.0.zip /dryrun
+```
+
+### ExtensionUninstall
+Remove an extension from the `extensions` folder of the console. The console loads no extension for this command. Offline command.
+
+| # | Argument | Description     |
+|---|:---------|:----------------|
+| 1 | `Name`   | Extension name  |
+
+Exit code 6 if the extension is not installed, -1 if the extension folder is in use.
+
+**Examples:**
+```cmd
+ExtensionUninstall MyExtension
+```
+
 ---
 
 ## HTTP Commands

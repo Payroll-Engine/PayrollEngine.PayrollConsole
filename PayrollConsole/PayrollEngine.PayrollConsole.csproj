@@ -81,7 +81,7 @@
 
 		The console is published into an intermediate folder and copied from there, so the extensions folder and an existing
 		appsettings.json of the target stay. Assemblies of an earlier version in the console folder itself are deleted after
-		the copy. Check the installed extensions afterwards with the console command Extensions.
+		the copy. Check the installed extensions afterward with the console command Extensions.
 	-->
 	<Target Name="DeployConsole" AfterTargets="Pack" DependsOnTargets="Build" Condition="'$(PayrollEngineConsoleDir)' != ''">
 		<PropertyGroup>
