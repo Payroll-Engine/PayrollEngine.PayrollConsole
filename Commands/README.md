@@ -793,12 +793,12 @@ The folder must be a fully qualified local path. Relative paths, network paths (
 | `6` | Declaration or package invalid, hash mismatch, same version with other content, package or version not installed, `LexPackages /verify` with a finding, ambiguous file mask, `LexDiff` with a missing or invalid version or file or an unknown satellite |
 | `-1` | Unexpected error (I/O, store locked by another process, version in use) |
 
-The package commands reject unknown arguments: an unknown switch (`/stroe`), a misspelled named argument (`Stroe:x`) and a surplus positional argument end with exit code `5` and name the argument, before the store is opened. The global switches of the console (such as `/wait`) are allowed.
+The package commands reject unknown arguments: an unknown switch (`/stroe`), a misspelled named argument (`Stroe:x`) and a surplus positional argument end with exit code `5` and name the argument, before the store is opened. The global switches of the console (such as `/wait`) are allowed. Named arguments are written `Name:value` without a prefix; `/Name:value` and `-Name:value` are not named arguments and are read as positional arguments. A positional value that contains a colon and is neither a path nor an `https` URL (for example a file name `ab:1.lexpkg` on Linux) is read as a misspelled named argument; pass such a file with a path (`./ab:1.lexpkg`).
 
 Every output line is a label (17 characters wide) followed by the value. No command prints a token or the query of a URL.
 
 #### LexPack
-Create a lex package from the declaration `lex-package.json`. The command checks the declaration and all satellites completely before it writes; all findings are listed, not only the first. A satellite must have a current `snapshot.json` (`LexVerify` passes), no open entries and no credentials in the snapshot. A package file of the same name is never overwritten: a published version is immutable.
+Create a lex package from the declaration `lex-package.json`. The command checks the declaration and all satellites completely before it writes; all findings are listed, not only the first. A satellite must have a current `snapshot.json` (`LexVerify` passes), no open entries and no credentials in the snapshot. A package file of the same name is never overwritten: a published version is immutable. Links are rejected as source: the `.lex` folder, `lex.json`, `snapshot.json`, every file of the snapshot and the license file must not be a link (rule `Path`), and a package path must not contain control or format characters.
 
 | # | Argument | Description |
 |---|:---------|:------------|
