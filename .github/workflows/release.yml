@@ -13,7 +13,10 @@ on:
         type: boolean
         default: false
       pe_version:
-        description: 'PE library version (defaults to app version if not set)'
+        description: 'Platform library version (empty: keep PayrollEngineVersion of Directory.Build.props)'
+        required: false
+      lex_version:
+        description: 'Lex library version (empty: keep LexVersion of Directory.Build.props)'
         required: false
 
 permissions:
@@ -47,14 +50,13 @@ jobs:
             NUGET_SOURCE="github"
           fi
 
+          # Library versions of the platform and Lex lines; empty keeps Directory.Build.props
           if [ "${{ github.event_name }}" = "repository_dispatch" ]; then
             PE_VERSION="${{ github.event.client_payload.pe_version }}"
+            LEX_VERSION="${{ github.event.client_payload.lex_version }}"
           else
             PE_VERSION="${{ inputs.pe_version }}"
-          fi
-          # Default pe_version to version if not set (initial release: both identical)
-          if [ -z "${PE_VERSION}" ]; then
-            PE_VERSION="${VERSION}"
+            LEX_VERSION="${{ inputs.lex_version }}"
           fi
 
           if [[ "$VERSION" == *-* ]]; then
@@ -68,6 +70,7 @@ jobs:
           echo "dry_run=${DRY_RUN}" >> $GITHUB_OUTPUT
           echo "nuget_source=${NUGET_SOURCE}" >> $GITHUB_OUTPUT
           echo "pe_version=${PE_VERSION}" >> $GITHUB_OUTPUT
+          echo "lex_version=${LEX_VERSION}" >> $GITHUB_OUTPUT
 
           IMAGE_TAG=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
           echo "image_tag=${IMAGE_TAG}" >> $GITHUB_OUTPUT
@@ -153,9 +156,20 @@ jobs:
           fi
 
           PE_VERSION="${{ steps.params.outputs.pe_version }}"
-          sed -i "s|<PayrollEngineVersion>[^<]*</PayrollEngineVersion>|<PayrollEngineVersion>${PE_VERSION}</PayrollEngineVersion>|" Directory.Build.props
-          sed -i "s|<LexVersion>[^<]*</LexVersion>|<LexVersion>${PE_VERSION}</LexVersion>|" Directory.Build.props
-          echo "✅ PayrollEngineVersion, LexVersion → ${PE_VERSION}"
+          if [ -n "${PE_VERSION}" ]; then
+            sed -i "s|<PayrollEngineVersion>[^<]*</PayrollEngineVersion>|<PayrollEngineVersion>${PE_VERSION}</PayrollEngineVersion>|" Directory.Build.props
+            echo "✅ PayrollEngineVersion → ${PE_VERSION}"
+          else
+            echo "ℹ️ PayrollEngineVersion kept"
+          fi
+
+          LEX_VERSION="${{ steps.params.outputs.lex_version }}"
+          if [ -n "${LEX_VERSION}" ]; then
+            sed -i "s|<LexVersion>[^<]*</LexVersion>|<LexVersion>${LEX_VERSION}</LexVersion>|" Directory.Build.props
+            echo "✅ LexVersion → ${LEX_VERSION}"
+          else
+            echo "ℹ️ LexVersion kept"
+          fi
 
           grep '<Version>\|<PayrollEngineVersion>\|<LexVersion>' Directory.Build.props
 
