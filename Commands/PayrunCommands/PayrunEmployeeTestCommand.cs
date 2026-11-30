@@ -243,7 +243,7 @@ internal sealed class PayrunEmployeeTestCommand : PayrunTestCommandBase<PayrunEm
 
                 var collectorResults = result.CollectorResults
                     .Where(c => c.ActualResult != null)
-                    .OrderBy(c => c.ActualResult.CollectorName)
+                    .OrderBy(c => c.ActualResult.CollectorName, StringComparer.Ordinal)
                     .Select(c => new
                     {
                         collectorName = c.ActualResult.CollectorName,

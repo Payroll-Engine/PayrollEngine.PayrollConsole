@@ -91,9 +91,10 @@ internal sealed class LexVerifySourceCommand : CommandBase<LexVerifySourceParame
         foreach (var result in results.Where(r => r.Match is SourceMatch.Partial or SourceMatch.NotFound))
         {
             var unreadable = result.Reason != null ? $" (unreadable: {result.Reason})" : string.Empty;
+            var ambiguous = result.Ambiguity != null ? $"; ambiguous: {result.Ambiguity}" : string.Empty;
             context.Console.DisplayErrorLine(
                 $"         {result.Match}: {result.Key} - {result.NumbersFound}/{result.NumbersTotal} numbers{Sampled(result)}, " +
-                $"missing {string.Join(", ", result.Missing.Take(8))}{unreadable}");
+                $"missing {string.Join(", ", result.Missing.Take(8))}{unreadable}{ambiguous}");
         }
         foreach (var result in results.Where(r => r.Match == SourceMatch.QuoteNotFound))
         {

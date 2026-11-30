@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Globalization;
 using System.Linq;
 using System.Collections.Generic;
 using PayrollEngine.Client.Model;
@@ -204,7 +205,7 @@ internal static class LookupValueImport
             if (cellValue is double)
             {
                 // ReSharper disable once PossibleInvalidCastException
-                rangeValue = Convert.ToDecimal(cellValue);
+                rangeValue = Convert.ToDecimal(cellValue, CultureInfo.InvariantCulture);
             }
             else
             {

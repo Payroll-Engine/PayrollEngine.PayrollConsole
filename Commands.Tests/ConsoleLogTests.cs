@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Microsoft.Extensions.Configuration;
@@ -52,7 +53,7 @@ public class ConsoleLogTests : IDisposable
 
         Assert.Equal(defaultPath, result[FileKey]);
         Assert.True(Directory.Exists(Path.GetDirectoryName(defaultPath)));
-        Assert.Equal(Path.Combine(Path.GetDirectoryName(defaultPath)!, "log-" + DateTime.Now.ToString("yyyyMMdd") + ".log"),
+        Assert.Equal(Path.Combine(Path.GetDirectoryName(defaultPath)!, "log-" + DateTime.Now.ToString("yyyyMMdd", CultureInfo.InvariantCulture) + ".log"),
             ConsoleLog.CurrentFile);
         // the other settings stay
         Assert.Equal("Day", result["Serilog:WriteTo:0:Args:configure:0:Args:rollingInterval"]);
@@ -68,7 +69,7 @@ public class ConsoleLogTests : IDisposable
         Assert.Equal("logs/custom-.log", result[FileKey]);
         Assert.False(Directory.Exists(Path.GetDirectoryName(defaultPath)));
         // a relative path is relative to the working directory, as before
-        Assert.Equal(Path.GetFullPath(Path.Combine("logs", "custom-" + DateTime.Now.ToString("yyyyMMdd") + ".log")),
+        Assert.Equal(Path.GetFullPath(Path.Combine("logs", "custom-" + DateTime.Now.ToString("yyyyMMdd", CultureInfo.InvariantCulture) + ".log")),
             ConsoleLog.CurrentFile);
     }
 

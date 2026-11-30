@@ -204,7 +204,7 @@ internal sealed class LoadTestSetupCasesCommand : CommandBase<LoadTestSetupCases
         if (Directory.Exists(fullPath))
         {
             return Directory.GetFiles(fullPath, "Setup-Cases-*.json")
-                .OrderBy(f => f)
+                .OrderBy(f => f, StringComparer.Ordinal)
                 .ToList();
         }
 
@@ -214,7 +214,7 @@ internal sealed class LoadTestSetupCasesCommand : CommandBase<LoadTestSetupCases
         if (Directory.Exists(dir))
         {
             return Directory.GetFiles(dir, pattern)
-                .OrderBy(f => f)
+                .OrderBy(f => f, StringComparer.Ordinal)
                 .ToList();
         }
 

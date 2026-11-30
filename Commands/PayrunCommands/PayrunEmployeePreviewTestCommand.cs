@@ -151,7 +151,7 @@ internal sealed class PayrunEmployeePreviewTestCommand : PayrunTestCommandBase<P
 
                 var collectorResults = result.CollectorResults
                     .Where(c => c.ActualResult != null)
-                    .OrderBy(c => c.ActualResult.CollectorName)
+                    .OrderBy(c => c.ActualResult.CollectorName, StringComparer.Ordinal)
                     .Select(c => new { collectorName = c.ActualResult.CollectorName, value = c.ActualResult.Value })
                     .ToList();
 

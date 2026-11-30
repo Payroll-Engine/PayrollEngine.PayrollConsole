@@ -67,7 +67,7 @@ internal sealed class PayrunLoadTestMarkdownWriter
         sb.AppendLine();
 
         var periods = results.Select(r => r.Period).Distinct().Count();
-        var testDate = results.FirstOrDefault()?.Timestamp.ToString("yyyy-MM-dd HH:mm") ?? "—";
+        var testDate = results.FirstOrDefault()?.Timestamp.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? "—";
 
         // values
         var runTotals = results
@@ -91,7 +91,7 @@ internal sealed class PayrunLoadTestMarkdownWriter
         sb.AppendLine($"| Employee Count | {parameters.EmployeeCount} |");
         sb.AppendLine($"| Repetitions | {parameters.Repetitions} |");
         sb.AppendLine($"| Median Server Total | {median.ServerTotal} ms |");
-        sb.AppendLine($"| Median Avg ms/Employee | {medianAvg:F1} |");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"| Median Avg ms/Employee | {medianAvg:F1} |");
         sb.AppendLine();
 
         // per-run breakdown
@@ -104,7 +104,7 @@ internal sealed class PayrunLoadTestMarkdownWriter
             var serverTotal = rt.Sum(r => r.ServerJobDurationMs);
             var empTotal = rt.Sum(r => r.EmployeeCount);
             var avg = empTotal > 0 ? serverTotal / (double)empTotal : 0;
-            sb.AppendLine($"| {rt.Key} | {serverTotal} | {empTotal} | {avg:F1} |");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"| {rt.Key} | {serverTotal} | {empTotal} | {avg:F1} |");
         }
         sb.AppendLine();
     }
@@ -137,13 +137,13 @@ internal sealed class PayrunLoadTestMarkdownWriter
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             {
                 var (totalGb, _) = GetWindowsRamInfo();
-                sb.AppendLine($"| RAM Total | {totalGb:F1} GB |");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"| RAM Total | {totalGb:F1} GB |");
             }
             else
             {
                 var memInfo = GC.GetGCMemoryInfo();
                 var totalGb = memInfo.TotalAvailableMemoryBytes / (1024.0 * 1024 * 1024);
-                sb.AppendLine($"| RAM Total | {totalGb:F1} GB |");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"| RAM Total | {totalGb:F1} GB |");
             }
         }
         catch { sb.AppendLine("| RAM Total | — |"); }
@@ -151,13 +151,13 @@ internal sealed class PayrunLoadTestMarkdownWriter
         // RAM — total (static) + available after
         if (snapshotBefore != null && RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
         {
-            sb.AppendLine($"| RAM Available (before) | {snapshotBefore.RamAvailableGb:F1} GB |");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"| RAM Available (before) | {snapshotBefore.RamAvailableGb:F1} GB |");
             if (snapshotAfter != null)
             {
                 var ramDelta = snapshotAfter.RamAvailableGb - snapshotBefore.RamAvailableGb;
                 var ramSign = ramDelta >= 0 ? "+" : "";
-                sb.AppendLine($"| RAM Available (after) | {snapshotAfter.RamAvailableGb:F1} GB |");
-                sb.AppendLine($"| RAM Delta | {ramSign}{ramDelta:F1} GB |");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"| RAM Available (after) | {snapshotAfter.RamAvailableGb:F1} GB |");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"| RAM Delta | {ramSign}{ramDelta:F1} GB |");
             }
         }
         else
@@ -176,13 +176,13 @@ internal sealed class PayrunLoadTestMarkdownWriter
 
         if (snapshotBefore != null)
         {
-            sb.AppendLine($"| Disk Free (before) | {snapshotBefore.DiskFreeGb:F1} GB |");
+            sb.AppendLine(CultureInfo.InvariantCulture, $"| Disk Free (before) | {snapshotBefore.DiskFreeGb:F1} GB |");
             if (snapshotAfter != null)
             {
                 var diskDelta = snapshotAfter.DiskFreeGb - snapshotBefore.DiskFreeGb;
                 var diskSign = diskDelta >= 0 ? "+" : "";
-                sb.AppendLine($"| Disk Free (after) | {snapshotAfter.DiskFreeGb:F1} GB |");
-                sb.AppendLine($"| Disk Delta | {diskSign}{diskDelta:F1} GB |");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"| Disk Free (after) | {snapshotAfter.DiskFreeGb:F1} GB |");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"| Disk Delta | {diskSign}{diskDelta:F1} GB |");
             }
         }
         else
@@ -190,7 +190,7 @@ internal sealed class PayrunLoadTestMarkdownWriter
             try
             {
                 var drive = new DriveInfo(Path.GetPathRoot(Directory.GetCurrentDirectory()) ?? "C:\\");
-                sb.AppendLine($"| Disk ({drive.Name}) Free | {drive.AvailableFreeSpace / (1024.0 * 1024 * 1024):F1} GB |");
+                sb.AppendLine(CultureInfo.InvariantCulture, $"| Disk ({drive.Name}) Free | {drive.AvailableFreeSpace / (1024.0 * 1024 * 1024):F1} GB |");
             }
             catch { sb.AppendLine("| Disk Free | — |"); }
         }
@@ -214,7 +214,7 @@ internal sealed class PayrunLoadTestMarkdownWriter
             : "—";
 
         sb.AppendLine($"| Version | {version} |");
-        sb.AppendLine($"| Build Date | {buildDate} |");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"| Build Date | {buildDate} |");
         sb.AppendLine();
     }
 
@@ -234,7 +234,7 @@ internal sealed class PayrunLoadTestMarkdownWriter
         sb.AppendLine("| Property | Value |");
         sb.AppendLine("|:---|:---|");
         sb.AppendLine($"| Version | {backendInfo.Version} |");
-        sb.AppendLine($"| Build Date | {backendInfo.BuildDate:yyyy-MM-dd} |");
+        sb.AppendLine(CultureInfo.InvariantCulture, $"| Build Date | {backendInfo.BuildDate:yyyy-MM-dd} |");
         sb.AppendLine($"| API Version | {backendInfo.ApiVersion} |");
 
         // security
